@@ -1,0 +1,241 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: ShelterPulse - cold-wave rescue triage
+
+Parameters:
+  DusibReportUrl:
+    Type: String
+    Default: https://www.delhishelterboard.in/occupancy-report/
+  UseSageMaker:
+    Type: String
+    Default: "false"
+  SageMakerEndpoint:
+    Type: String
+    Default: ""
+  OpenSearchEndpoint:
+    Type: String
+    Default: ""
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 60
+    MemorySize: 512
+    CodeUri: src/
+    Environment:
+      Variables:
+        RAW_BUCKET: !Ref RawBucket
+        SHELTERS_TABLE: !Ref Shelters
+        SNAPSHOTS_TABLE: !Ref Snapshots
+        WEATHER_TABLE: !Ref Weather
+        REPORTS_TABLE: !Ref Reports
+        TEAMS_TABLE: !Ref Teams
+        ASSIGNMENTS_TABLE: !Ref Assignments
+        AUDIT_TABLE: !Ref AuditLog
+        DUSIB_REPORT_URL: !Ref DusibReportUrl
+        USE_SAGEMAKER: !Ref UseSageMaker
+        SAGEMAKER_ENDPOINT: !Ref SageMakerEndpoint
+        OPENSEARCH_ENDPOINT: !Ref OpenSearchEndpoint
+
+Resources:
+  RawBucket:
+    Type: AWS::S3::Bucket
+
+  Shelters:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions: [{AttributeName: shelter_code, AttributeType: S}]
+      KeySchema: [{AttributeName: shelter_code, KeyType: HASH}]
+
+  Snapshots:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: shelter_code, AttributeType: S}
+        - {AttributeName: ts, AttributeType: S}
+      KeySchema:
+        - {AttributeName: shelter_code, KeyType: HASH}
+        - {AttributeName: ts, KeyType: RANGE}
+
+  Weather:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions: [{AttributeName: point, AttributeType: S}]
+      KeySchema: [{AttributeName: point, KeyType: HASH}]
+
+  Reports:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: report_id, AttributeType: S}
+        - {AttributeName: status, AttributeType: S}
+        - {AttributeName: created_at, AttributeType: S}
+      KeySchema: [{AttributeName: report_id, KeyType: HASH}]
+      GlobalSecondaryIndexes:
+        - IndexName: by_status
+          KeySchema:
+            - {AttributeName: status, KeyType: HASH}
+            - {AttributeName: created_at, KeyType: RANGE}
+          Projection: {ProjectionType: ALL}
+      TimeToLiveSpecification: {AttributeName: ttl, Enabled: true}
+
+  Teams:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions: [{AttributeName: team_id, AttributeType: S}]
+      KeySchema: [{AttributeName: team_id, KeyType: HASH}]
+
+  Assignments:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: assignment_id, AttributeType: S}
+        - {AttributeName: team_id, AttributeType: S}
+      KeySchema: [{AttributeName: assignment_id, KeyType: HASH}]
+      GlobalSecondaryIndexes:
+        - IndexName: by_team
+          KeySchema: [{AttributeName: team_id, KeyType: HASH}]
+          Projection: {ProjectionType: ALL}
+
+  AuditLog:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: day, AttributeType: S}
+        - {AttributeName: sk, AttributeType: S}
+      KeySchema:
+        - {AttributeName: day, KeyType: HASH}
+        - {AttributeName: sk, KeyType: RANGE}
+
+  # ---------------- scheduled functions ----------------
+  IngestDusibFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.ingest_dusib.handler
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref Shelters}
+        - DynamoDBCrudPolicy: {TableName: !Ref Snapshots}
+        - S3CrudPolicy: {BucketName: !Ref RawBucket}
+      Events:
+        Every30:
+          Type: Schedule
+          Properties: {Schedule: rate(30 minutes)}
+
+  IngestWeatherFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.ingest_weather.handler
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref Weather}
+      Events:
+        Every30:
+          Type: Schedule
+          Properties: {Schedule: rate(30 minutes)}
+
+  ForecastBatchFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.forecast_batch.handler
+      Timeout: 300
+      MemorySize: 1024
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref Shelters}
+        - DynamoDBReadPolicy: {TableName: !Ref Snapshots}
+        - DynamoDBReadPolicy: {TableName: !Ref Weather}
+        - Statement:
+            - Effect: Allow
+              Action: [sagemaker:InvokeEndpoint]
+              Resource: "*"
+            - Effect: Allow
+              Action: [es:ESHttpGet, es:ESHttpPost, es:ESHttpPut]
+              Resource: "*"
+      Events:
+        Every30:
+          Type: Schedule
+          Properties: {Schedule: rate(30 minutes)}
+
+  # ---------------- auth ----------------
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: shelterpulse-users
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      Schema:
+        - {Name: team, AttributeDataType: String, Mutable: true}
+
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref UserPool
+      GenerateSecret: false
+      ExplicitAuthFlows: [ALLOW_USER_SRP_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+
+  CoordinatorGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties: {GroupName: coordinator, UserPoolId: !Ref UserPool}
+  FieldTeamGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties: {GroupName: field_team, UserPoolId: !Ref UserPool}
+  NgoViewerGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties: {GroupName: ngo_viewer, UserPoolId: !Ref UserPool}
+
+  # ---------------- API ----------------
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: ["*"]
+        AllowHeaders: ["authorization", "content-type"]
+        AllowMethods: ["GET", "POST", "OPTIONS"]
+      Auth:
+        DefaultAuthorizer: CognitoJwt
+        Authorizers:
+          CognitoJwt:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer: !Sub https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}
+              audience: [!Ref UserPoolClient]
+
+  ApiFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.api.handler
+      MemorySize: 1024
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref Shelters}
+        - DynamoDBReadPolicy: {TableName: !Ref Weather}
+        - DynamoDBCrudPolicy: {TableName: !Ref Reports}
+        - DynamoDBCrudPolicy: {TableName: !Ref Teams}
+        - DynamoDBCrudPolicy: {TableName: !Ref Assignments}
+        - DynamoDBCrudPolicy: {TableName: !Ref AuditLog}
+        - S3ReadPolicy: {BucketName: !Ref RawBucket}
+        - Statement:
+            - Effect: Allow
+              Action: [es:ESHttpGet, es:ESHttpPost]
+              Resource: "*"
+      Events:
+        Proxy:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: "/{proxy+}"
+            Method: ANY
+
+Outputs:
+  ApiUrl:
+    Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com
+  UserPoolId:
+    Value: !Ref UserPool
+  UserPoolClientId:
+    Value: !Ref UserPoolClient
+  RawBucketName:
+    Value: !Ref RawBucket

@@ -1,0 +1,9 @@
+-r src/requirements.txt
+pytest==8.3.3
+aws-sam-cli
+aws-sam-cli-local
+localstack
+pandas
+lightgbm
+scikit-learn
+sagemaker

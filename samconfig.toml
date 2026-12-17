@@ -1,0 +1,13 @@
+version = 0.1
+[default.deploy.parameters]
+stack_name = "shelterpulse"
+region = "ap-south-1"
+capabilities = "CAPABILITY_IAM"
+resolve_s3 = true
+confirm_changeset = true
+
+[local.deploy.parameters]
+stack_name = "shelterpulse-local"
+region = "us-east-1"
+capabilities = "CAPABILITY_IAM"
+resolve_s3 = true
