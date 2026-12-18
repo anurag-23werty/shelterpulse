@@ -14,19 +14,26 @@ Times are ISO-8601 UTC strings. Coordinates are decimal degrees.
   "capacity": 110,
   "lat": 28.67, "lon": 77.29,
   "last_night_occ": 22,
-  "last_report_date": "2026-12-16",
+  "last_report_date": "2026-12-16",     // last night with a figure
+  "last_reported_at": "2026-12-17T03:22:47+00:00",  // when DUSIB received it (UTC)
+  "geocode": "dusib",              // dusib | landmark (approximate) | manual; lat/lon absent = unknown location
   "stale_hours": 3.5,
-  "forecast": {"p10": 4, "p50": 12, "p90": 20, "updated_at": "2026-12-17T14:00:00Z"},
+  "forecast": {"p10": 4, "p50": 12, "p90": 20, "updated_at": "2026-12-17T14:00:00Z",
+               "night": "2026-12-17", "basis": "model"},
   "pending_placements": 0
 }
 ```
 `forecast.pX` are **free beds** (not occupancy). p10 is pessimistic.
+`forecast.basis`: `model`, or `no_recent_report` (nothing reported for 7 nights: beds are 0, show as "unknown", not "full").
+`stale_hours`: figures for a night arrive about 9 AM the next day, so 12-15 h is **normal** in the evening.
+Treat > 24 h as stale (a report was missed), not > 6 h. 999 = never reported.
+`purpose: other` = drug treatment, disability and recovery units: not for general intake.
 
 ## History row (`data/history.csv`, produced by M1, consumed by M2)
-`shelter_code,date,day_occ,night_occ,capacity` (occupancy as head counts)
+`shelter_code,date,day_occ,night_occ,capacity,reported_at,src` (occupancy as head counts; unreported nights have no row)
 
 ## Weather (`data/weather_daily.csv` and DynamoDB `Weather`)
-`date,point,min_app_temp,min_temp,max_wind,min_visibility,precip`
+`date,point,min_app_temp,min_temp,max_wind,min_visibility,precip` where `date` D = the night 18:00 D to 08:00 D+1 IST
 Live item: `{"point": "central", "hours": [{"ts": "...", "app_temp": 6.1, "wind": 9.0, "visibility": 800, "precip": 0}]}`
 
 ## Report (DynamoDB `Reports`, `POST /reports`)
@@ -65,9 +72,12 @@ No names, photos or phone numbers. TTL 7 days.
 `{"status": "accepted" | "on_site" | "placed" | "not_found"}`
 
 ## Simulation results (`sim/results.json`, `GET /sim/compare`)
+The file also has `sensitivity` (same shape for other team counts), `variants` and 95% intervals; the chart needs only `policies`.
+`own_area` is how DUSIB works today. What is real and what is assumed: `docs/DATA.md`.
 ```json
-{"nights": 50, "teams": 4,
+{"nights": 321, "teams": 14,
  "policies": {
+   "own_area":     {"hp_wait_min": 0, "hp_over_30_pct": 0, "wrong_shelter_trips": 0, "placed": 0},
    "fcfs":         {"hp_wait_min": 0, "hp_over_30_pct": 0, "wrong_shelter_trips": 0, "placed": 0},
    "nearest":      {"hp_wait_min": 0, "hp_over_30_pct": 0, "wrong_shelter_trips": 0, "placed": 0},
    "shelterpulse": {"hp_wait_min": 0, "hp_over_30_pct": 0, "wrong_shelter_trips": 0, "placed": 0}}}
