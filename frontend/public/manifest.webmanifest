@@ -1,0 +1,9 @@
+{
+  "name": "REFUAR — Find Refuge. Find Safety.",
+  "short_name": "REFUAR",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f0fdfa",
+  "theme_color": "#092e2c",
+  "icons": [{"src":"/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

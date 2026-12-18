@@ -1,65 +1,34 @@
-# ShelterPulse
+# REFUAR — Find Refuge. Find Safety.
 
-**Cold-wave rescue triage for night-shelter outreach teams.**
-DUSIB tells you where the beds are. ShelterPulse tells the night coordinator **who to rescue first,
-which team to send, and which shelter will actually have a bed.**
+Connecting people in crisis to safe shelter when it matters most. REFUAR is a mobile-first prototype for AWS Winter Hacks by WeMakeDevs. Citizens find suitable shelters, operators update capacity and supplies, and NGOs see resource shortages. The demo uses **simulated data**, not an operational emergency feed.
 
-Built for WeMakeDevs x AWS Winter Hacks (Dec 17-20, 2026).
+## What is implemented
 
-## Team and ownership
+- Citizen shelter map, facilities and group-size filters, deterministic recommendations, freshness labels, and cached shelter fallback.
+- Operator capacity, status, and resource editor with versioned API updates and shelter ownership checks.
+- NGO shortage dashboard, analytics, and rules summary with optional Bedrock wording.
+- AWS SAM template for API Gateway, Lambda, DynamoDB, Cognito groups, and optional Bedrock access.
 
-| Member | Role | Owns (folders) | Branch prefix |
-|---|---|---|---|
-| M1 | Data engineer | `src/shelterpulse/dusib.py`, `weather.py`, `scripts/`, `data/` | `data/` |
-| M2 | ML engineer | `ml/`, `sim/`, `src/handlers/forecast_batch.py` | `ml/` |
-| M3 | Backend / cloud | `template.yaml`, `src/handlers/api.py`, `scoring.py`, `optimiser.py`, `authz.py`, `policies/`, `opensearch_client.py` | `api/` |
-| M4 | Frontend + story | `frontend/`, `docs/WRITEUP.md`, `docs/VIDEO_SCRIPT.md`, architecture diagram | `ui/` |
+The original ShelterPulse dispatch prototype remains in `src/shelterpulse/`, `template.yaml`, and older `docs/` files. **REFUAR uses `src/refuar/`, `src/handlers/refuar_api.py`, `refuar-template.yaml`, and [sysdesgn.md](sysdesgn.md).** The older prototype is not the deployed REFUAR architecture.
 
-Full task board: [`TASKS.md`](TASKS.md). Interfaces between members: [`docs/CONTRACTS.md`](docs/CONTRACTS.md).
-**Read CONTRACTS.md first.** It lets all four people build in parallel against fake data.
+## Run the demo
 
-## Architecture
-
-```
-SAM schedule (30 min) -> Lambda ingest_dusib -> S3 raw + DynamoDB Shelters/Snapshots
-SAM schedule (30 min) -> Lambda ingest_weather -> DynamoDB Weather
-SAM schedule (30 min) -> Lambda forecast_batch -> SageMaker AI endpoint -> Shelters.forecast + OpenSearch
-Amplify (React) --Cognito JWT--> API Gateway (HTTP) -> Lambda api
-    /reports  /queue  /dispatch/plan  /dispatch/confirm  /my/assignments
-    /assignments/{id}/status  /shelters  /sim/compare  /audit
-    uses: scoring.py, optimiser.py, OpenSearch geo search, Cedar (authz.py)
+```powershell
+cd frontend
+npm install
+Copy-Item .env.example .env
+npm run dev
 ```
 
-AWS tools used (all from the hackathon list): Lambda, API Gateway, S3, DynamoDB, SageMaker AI,
-OpenSearch, Cedar, Cognito, Amplify, SAM CLI, LocalStack.
+The example env enables demo mode. Open the local Vite URL. In the citizen view, choose a group of four and wheelchair access. In the operator view, mark the first recommended shelter `FULL`; return to the citizen view and observe the recommendation change. The NGO view shows supply shortages. Demo edits persist in this browser's local storage. The map basemap needs network access.
 
-## Quick start
+## Deploy AWS backend
 
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements-dev.txt
-make test                      # unit tests (scoring, optimiser, Cedar, parser)
-
-# local AWS
-localstack start -d
-make local-deploy              # samlocal build + deploy
-
-# real AWS (ap-south-1)
-make build && make deploy      # first time: sam deploy --guided
-
-# frontend
-cd frontend && npm install && cp .env.example .env && npm run dev
+```powershell
+sam build --template-file refuar-template.yaml
+sam deploy --guided --template-file refuar-template.yaml --parameter-overrides AllowedOrigin=https://YOUR-APP.amplifyapp.com
 ```
 
-## Git workflow
+Use stack outputs for `VITE_API_URL`, `VITE_USER_POOL_ID`, and `VITE_USER_POOL_CLIENT_ID` in `frontend/.env`, and set `VITE_USE_MOCK=false`. Seed simulated shelters with `SHELTERS_TABLE` set to the output table name, then run `python scripts/seed_refuar.py`. Create Cognito users in the `operator` or `ngo` group. Set an operator's Cognito `sub` as `operatorSub` on their assigned shelter record. Configure Amplify Hosting with `frontend/amplify.yml`. Keep Bedrock model ID empty unless model access and cost are verified.
 
-- `main` is protected. Work on `data/...`, `ml/...`, `api/...`, `ui/...` branches.
-- Small PRs, 1 review from any teammate, CI must be green.
-- Syncs: **10:00, 18:00, 23:00 IST** (15 min each): what's done, what's blocked, contract changes.
-- Changing anything in `docs/CONTRACTS.md` needs a heads-up in the team chat first.
-
-## Data honesty
-
-Shelter data is real (fetched from DUSIB's public occupancy report and credited).
-Rescue reports in the demo are **synthetic** and labelled as such.
-We store no names, photos or phone numbers of people reported, and nothing from shelter contact fields.
+See [system design](sysdesgn.md) for API payloads, matching rules, AWS architecture, authorization, consistency, limitations, and deployment details.

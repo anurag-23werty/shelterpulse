@@ -1,0 +1,462 @@
+[
+  {
+    "shelterId": "SH001",
+    "name": "Community Relief Centre",
+    "latitude": 19.076,
+    "longitude": 72.8777,
+    "totalCapacity": 150,
+    "occupied": 105,
+    "status": "OPEN",
+    "facilities": {
+      "medicalAid": true,
+      "wheelchairAccessible": true,
+      "drinkingWater": true,
+      "sanitation": true
+    },
+    "resources": {
+      "foodServings": 80,
+      "waterLitres": 120,
+      "blankets": 25
+    },
+    "verified": true,
+    "lastUpdated": "2026-12-18T10:00:00Z",
+    "version": 0
+  },
+  {
+    "shelterId": "SH002",
+    "name": "Municipal Relief Camp",
+    "latitude": 19.091,
+    "longitude": 72.885,
+    "totalCapacity": 100,
+    "occupied": 70,
+    "status": "OPEN",
+    "facilities": {
+      "medicalAid": false,
+      "wheelchairAccessible": true,
+      "drinkingWater": true,
+      "sanitation": true
+    },
+    "resources": {
+      "foodServings": 75,
+      "waterLitres": 160,
+      "blankets": 80
+    },
+    "verified": true,
+    "lastUpdated": "2026-12-18T09:50:00Z",
+    "version": 0
+  },
+  {
+    "shelterId": "SH003",
+    "name": "Government School Shelter",
+    "latitude": 19.072,
+    "longitude": 72.871,
+    "totalCapacity": 80,
+    "occupied": 72,
+    "status": "OPEN",
+    "facilities": {
+      "medicalAid": false,
+      "wheelchairAccessible": false,
+      "drinkingWater": true,
+      "sanitation": true
+    },
+    "resources": {
+      "foodServings": 45,
+      "waterLitres": 100,
+      "blankets": 30
+    },
+    "verified": true,
+    "lastUpdated": "2026-12-18T08:00:00Z",
+    "version": 0
+  },
+  {
+    "shelterId": "SH004",
+    "name": "Harbour Community Hall",
+    "latitude": 19.052,
+    "longitude": 72.894,
+    "totalCapacity": 90,
+    "occupied": 90,
+    "status": "FULL",
+    "facilities": {
+      "medicalAid": true,
+      "wheelchairAccessible": true,
+      "drinkingWater": true,
+      "sanitation": true
+    },
+    "resources": {
+      "foodServings": 70,
+      "waterLitres": 90,
+      "blankets": 55
+    },
+    "verified": true,
+    "lastUpdated": "2026-12-18T09:00:00Z",
+    "version": 0
+  },
+  {
+    "shelterId": "SH005",
+    "name": "North Ward Shelter",
+    "latitude": 19.108,
+    "longitude": 72.864,
+    "totalCapacity": 120,
+    "occupied": 50,
+    "status": "OPEN",
+    "facilities": {
+      "medicalAid": true,
+      "wheelchairAccessible": true,
+      "drinkingWater": true,
+      "sanitation": true
+    },
+    "resources": {
+      "foodServings": 100,
+      "waterLitres": 200,
+      "blankets": 90
+    },
+    "verified": true,
+    "lastUpdated": "2026-12-18T09:30:00Z",
+    "version": 0
+  },
+  {
+    "shelterId": "SH006",
+    "name": "Andheri Relief School",
+    "latitude": 19.037,
+    "longitude": 72.844,
+    "totalCapacity": 72,
+    "occupied": 34,
+    "status": "OPEN",
+    "facilities": {
+      "medicalAid": true,
+      "wheelchairAccessible": true,
+      "drinkingWater": true,
+      "sanitation": true
+    },
+    "resources": {
+      "foodServings": 86,
+      "waterLitres": 188,
+      "blankets": 57
+    },
+    "verified": true,
+    "lastUpdated": "2026-12-18T09:00:00Z",
+    "version": 0
+  },
+  {
+    "shelterId": "SH007",
+    "name": "Bandra Transit Centre",
+    "latitude": 19.064,
+    "longitude": 72.844,
+    "totalCapacity": 89,
+    "occupied": 53,
+    "status": "OPEN",
+    "facilities": {
+      "medicalAid": false,
+      "wheelchairAccessible": false,
+      "drinkingWater": true,
+      "sanitation": true
+    },
+    "resources": {
+      "foodServings": 97,
+      "waterLitres": 211,
+      "blankets": 64
+    },
+    "verified": true,
+    "lastUpdated": "2026-12-18T09:00:00Z",
+    "version": 0
+  },
+  {
+    "shelterId": "SH008",
+    "name": "Kurla Community Hall",
+    "latitude": 19.091,
+    "longitude": 72.844,
+    "totalCapacity": 106,
+    "occupied": 72,
+    "status": "OPEN",
+    "facilities": {
+      "medicalAid": false,
+      "wheelchairAccessible": true,
+      "drinkingWater": true,
+      "sanitation": true
+    },
+    "resources": {
+      "foodServings": 108,
+      "waterLitres": 234,
+      "blankets": 71
+    },
+    "verified": true,
+    "lastUpdated": "2026-12-18T09:00:00Z",
+    "version": 0
+  },
+  {
+    "shelterId": "SH009",
+    "name": "Dadar Ward Camp",
+    "latitude": 19.118,
+    "longitude": 72.844,
+    "totalCapacity": 123,
+    "occupied": 91,
+    "status": "OPEN",
+    "facilities": {
+      "medicalAid": true,
+      "wheelchairAccessible": false,
+      "drinkingWater": true,
+      "sanitation": true
+    },
+    "resources": {
+      "foodServings": 119,
+      "waterLitres": 57,
+      "blankets": 78
+    },
+    "verified": true,
+    "lastUpdated": "2026-12-18T09:00:00Z",
+    "version": 0
+  },
+  {
+    "shelterId": "SH010",
+    "name": "Chembur Civic Shelter",
+    "latitude": 19.01,
+    "longitude": 72.878,
+    "totalCapacity": 140,
+    "occupied": 110,
+    "status": "OPEN",
+    "facilities": {
+      "medicalAid": false,
+      "wheelchairAccessible": true,
+      "drinkingWater": true,
+      "sanitation": true
+    },
+    "resources": {
+      "foodServings": 30,
+      "waterLitres": 80,
+      "blankets": 85
+    },
+    "verified": true,
+    "lastUpdated": "2026-12-18T09:00:00Z",
+    "version": 0
+  },
+  {
+    "shelterId": "SH011",
+    "name": "Sion Municipal School",
+    "latitude": 19.037,
+    "longitude": 72.878,
+    "totalCapacity": 67,
+    "occupied": 67,
+    "status": "FULL",
+    "facilities": {
+      "medicalAid": false,
+      "wheelchairAccessible": false,
+      "drinkingWater": true,
+      "sanitation": true
+    },
+    "resources": {
+      "foodServings": 41,
+      "waterLitres": 103,
+      "blankets": 92
+    },
+    "verified": true,
+    "lastUpdated": "2026-12-18T09:00:00Z",
+    "version": 0
+  },
+  {
+    "shelterId": "SH012",
+    "name": "Worli Relief Hall",
+    "latitude": 19.064,
+    "longitude": 72.878,
+    "totalCapacity": 84,
+    "occupied": 43,
+    "status": "OPEN",
+    "facilities": {
+      "medicalAid": true,
+      "wheelchairAccessible": true,
+      "drinkingWater": true,
+      "sanitation": true
+    },
+    "resources": {
+      "foodServings": 52,
+      "waterLitres": 126,
+      "blankets": 99
+    },
+    "verified": true,
+    "lastUpdated": "2026-12-18T09:00:00Z",
+    "version": 0
+  },
+  {
+    "shelterId": "SH013",
+    "name": "Mahim Family Centre",
+    "latitude": 19.091,
+    "longitude": 72.878,
+    "totalCapacity": 101,
+    "occupied": 62,
+    "status": "OPEN",
+    "facilities": {
+      "medicalAid": false,
+      "wheelchairAccessible": false,
+      "drinkingWater": true,
+      "sanitation": true
+    },
+    "resources": {
+      "foodServings": 63,
+      "waterLitres": 149,
+      "blankets": 106
+    },
+    "verified": true,
+    "lastUpdated": "2026-12-18T09:00:00Z",
+    "version": 0
+  },
+  {
+    "shelterId": "SH014",
+    "name": "Powai Community Camp",
+    "latitude": 19.118,
+    "longitude": 72.878,
+    "totalCapacity": 118,
+    "occupied": 81,
+    "status": "OPEN",
+    "facilities": {
+      "medicalAid": false,
+      "wheelchairAccessible": true,
+      "drinkingWater": true,
+      "sanitation": true
+    },
+    "resources": {
+      "foodServings": 74,
+      "waterLitres": 172,
+      "blankets": 113
+    },
+    "verified": true,
+    "lastUpdated": "2026-12-18T09:00:00Z",
+    "version": 0
+  },
+  {
+    "shelterId": "SH015",
+    "name": "Ghatkopar Ward Shelter",
+    "latitude": 19.01,
+    "longitude": 72.912,
+    "totalCapacity": 135,
+    "occupied": 100,
+    "status": "OPEN",
+    "facilities": {
+      "medicalAid": true,
+      "wheelchairAccessible": false,
+      "drinkingWater": true,
+      "sanitation": true
+    },
+    "resources": {
+      "foodServings": 85,
+      "waterLitres": 195,
+      "blankets": 20
+    },
+    "verified": true,
+    "lastUpdated": "2026-12-18T09:00:00Z",
+    "version": 0
+  },
+  {
+    "shelterId": "SH016",
+    "name": "Vikhroli Transit Hall",
+    "latitude": 19.037,
+    "longitude": 72.912,
+    "totalCapacity": 62,
+    "occupied": 62,
+    "status": "FULL",
+    "facilities": {
+      "medicalAid": false,
+      "wheelchairAccessible": true,
+      "drinkingWater": true,
+      "sanitation": true
+    },
+    "resources": {
+      "foodServings": 96,
+      "waterLitres": 218,
+      "blankets": 27
+    },
+    "verified": true,
+    "lastUpdated": "2026-12-18T09:00:00Z",
+    "version": 0
+  },
+  {
+    "shelterId": "SH017",
+    "name": "Santacruz Relief Centre",
+    "latitude": 19.064,
+    "longitude": 72.912,
+    "totalCapacity": 79,
+    "occupied": 33,
+    "status": "OPEN",
+    "facilities": {
+      "medicalAid": false,
+      "wheelchairAccessible": false,
+      "drinkingWater": true,
+      "sanitation": true
+    },
+    "resources": {
+      "foodServings": 107,
+      "waterLitres": 241,
+      "blankets": 34
+    },
+    "verified": true,
+    "lastUpdated": "2026-12-18T09:00:00Z",
+    "version": 0
+  },
+  {
+    "shelterId": "SH018",
+    "name": "Khar Community School",
+    "latitude": 19.091,
+    "longitude": 72.912,
+    "totalCapacity": 96,
+    "occupied": 52,
+    "status": "OPEN",
+    "facilities": {
+      "medicalAid": true,
+      "wheelchairAccessible": true,
+      "drinkingWater": true,
+      "sanitation": true
+    },
+    "resources": {
+      "foodServings": 118,
+      "waterLitres": 64,
+      "blankets": 41
+    },
+    "verified": true,
+    "lastUpdated": "2026-12-18T09:00:00Z",
+    "version": 0
+  },
+  {
+    "shelterId": "SH019",
+    "name": "Byculla Civic Camp",
+    "latitude": 19.118,
+    "longitude": 72.912,
+    "totalCapacity": 113,
+    "occupied": 71,
+    "status": "OPEN",
+    "facilities": {
+      "medicalAid": false,
+      "wheelchairAccessible": false,
+      "drinkingWater": true,
+      "sanitation": true
+    },
+    "resources": {
+      "foodServings": 29,
+      "waterLitres": 87,
+      "blankets": 48
+    },
+    "verified": true,
+    "lastUpdated": "2026-12-18T09:00:00Z",
+    "version": 0
+  },
+  {
+    "shelterId": "SH020",
+    "name": "Colaba Relief Hall",
+    "latitude": 19.01,
+    "longitude": 72.946,
+    "totalCapacity": 130,
+    "occupied": 90,
+    "status": "OPEN",
+    "facilities": {
+      "medicalAid": false,
+      "wheelchairAccessible": true,
+      "drinkingWater": true,
+      "sanitation": true
+    },
+    "resources": {
+      "foodServings": 40,
+      "waterLitres": 110,
+      "blankets": 55
+    },
+    "verified": true,
+    "lastUpdated": "2026-12-18T09:00:00Z",
+    "version": 0
+  }
+]

@@ -1,0 +1,143 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: REFUAR emergency shelter coordination prototype
+Parameters:
+  AllowedOrigin:
+    Type: String
+    Description: Deployed frontend origin
+  BedrockModelId:
+    Type: String
+    Default: ''
+Globals:
+  Function:
+    Runtime: python3.12
+    CodeUri: src/
+    Timeout: 20
+    MemorySize: 256
+    Environment:
+      Variables:
+        SHELTERS_TABLE: !Ref Shelters
+        BEDROCK_MODEL_ID: !Ref BedrockModelId
+Resources:
+  Shelters:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: shelterId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: shelterId
+          KeyType: HASH
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref UserPool
+      GenerateSecret: false
+      ExplicitAuthFlows: [ALLOW_USER_SRP_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+  OperatorGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: operator
+      UserPoolId: !Ref UserPool
+  NgoGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: ngo
+      UserPoolId: !Ref UserPool
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: [!Ref AllowedOrigin]
+        AllowHeaders: [authorization, content-type]
+        AllowMethods: [GET, POST, PATCH, OPTIONS]
+      Auth:
+        DefaultAuthorizer: CognitoJwt
+        Authorizers:
+          CognitoJwt:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer: !Sub https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}
+              audience: [!Ref UserPoolClient]
+  ApiFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.refuar_api.handler
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref Shelters
+        - DynamoDBWritePolicy:
+            TableName: !Ref Shelters
+        - Statement:
+            - Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource: !Sub arn:aws:bedrock:${AWS::Region}::foundation-model/*
+      Events:
+        PublicShelters:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /shelters
+            Method: GET
+            Auth: {Authorizer: NONE}
+        PublicShelter:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /shelters/{id}
+            Method: GET
+            Auth: {Authorizer: NONE}
+        PublicRecommend:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /recommend
+            Method: POST
+            Auth: {Authorizer: NONE}
+        OperatorShelter:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /shelters/{id}
+            Method: PATCH
+        OperatorResources:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /shelters/{id}/resources
+            Method: PATCH
+        Alerts:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /alerts
+            Method: GET
+        Analytics:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /analytics
+            Method: GET
+        Summary:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /summary
+            Method: POST
+Outputs:
+  ApiUrl:
+    Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com
+  UserPoolId:
+    Value: !Ref UserPool
+  UserPoolClientId:
+    Value: !Ref UserPoolClient
+  SheltersTable:
+    Value: !Ref Shelters
