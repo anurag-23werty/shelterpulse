@@ -6,4 +6,6 @@ localstack
 pandas
 lightgbm
 scikit-learn
-sagemaker
+sagemaker<3
+moto[dynamodb,s3]
+joblib

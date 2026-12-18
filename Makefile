@@ -1,4 +1,4 @@
-.PHONY: test build deploy local-deploy backfill sim
+.PHONY: test build deploy local-deploy pipeline data train sim
 
 test:
 	pytest -q
@@ -12,8 +12,20 @@ deploy:
 local-deploy:
 	samlocal build --use-container && samlocal deploy --config-env local
 
-backfill:
-	python scripts/backfill_dusib.py
+# fetch -> validate -> check -> publish data/*.csv; nothing is published if a check fails
+pipeline:
+	python -m pipeline run
+
+data:
+	python ml/build_dataset.py
+
+# trains, then puts each output where it is used: Lambda bundle, write-up numbers, simulator input
+train: data
+	python ml/train.py
+	cp model/model.json src/shelterpulse/model.json
+	cp model/metrics.json ml/metrics.json
+	cp model/holdout.csv data/holdout.csv
 
 sim:
-	python sim/compare.py --nights 50 --teams 4 --out sim/results.json
+	python sim/compare.py --out sim/results.json
+	cp sim/results.json src/handlers/sim_results.json

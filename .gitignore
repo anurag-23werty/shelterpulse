@@ -12,3 +12,4 @@ model/
 .env
 samconfig.local.toml
 data/raw/
+data/train.csv
