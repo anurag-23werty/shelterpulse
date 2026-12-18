@@ -7,6 +7,8 @@ from decimal import Decimal
 import boto3
 from botocore.exceptions import ClientError
 
+from staff_identity import principal
+
 from refuar.core import FACILITIES, alerts, public_shelter, recommend
 
 log = logging.getLogger(__name__)
@@ -46,14 +48,6 @@ def get_shelter(shelter_id):
     return normal(table().get_item(Key={"shelterId": shelter_id}, ConsistentRead=True).get("Item"))
 
 
-def identity(event):
-    claims = event.get("requestContext", {}).get("authorizer", {}).get("jwt", {}).get("claims", {})
-    groups = claims.get("cognito:groups", [])
-    if isinstance(groups, str):
-        groups = groups.strip("[]").replace("'", "").split(",")
-    return claims.get("sub"), {g.strip() for g in groups}
-
-
 def validate_request(body):
     size = body.get("familySize")
     lat, lon = body.get("latitude"), body.get("longitude")
@@ -67,11 +61,16 @@ def validate_request(body):
 
 
 def update(event, shelter_id, body, resources_only=False):
-    sub, groups = identity(event)
+    claims, groups = principal(event)
+    if not claims:
+        return response(401, {"error": "Authentication required"})
+    if "operator" not in groups:
+        return response(403, {"error": "Operator access required"})
+    sub = claims["sub"]
     shelter = get_shelter(shelter_id)
     if not shelter:
         return response(404, {"error": "Shelter not found"})
-    if "operator" not in groups or shelter.get("operatorSub") != sub:
+    if shelter.get("operatorSub") != sub:
         return response(403, {"error": "Not assigned to this shelter"})
     version = body.get("version")
     if type(version) is not int or version != shelter.get("version", 0):
@@ -89,8 +88,8 @@ def update(event, shelter_id, body, resources_only=False):
             raise ValueError("resources must contain nonnegative integer quantities")
     from datetime import datetime, timezone
     stamp = datetime.now(timezone.utc).isoformat()
-    names = {"#v": "version", "#u": "lastUpdated"}
-    values = {":old": version, ":new": version + 1, ":stamp": stamp}
+    names = {"#v": "version", "#u": "lastUpdated", "#owner": "operatorSub"}
+    values = {":old": version, ":new": version + 1, ":stamp": stamp, ":owner": sub}
     updates = ["#v = :new", "#u = :stamp"]
     for field in allowed & set(body):
         names[f"#{field}"] = field
@@ -98,7 +97,7 @@ def update(event, shelter_id, body, resources_only=False):
         updates.append(f"#{field} = :{field}")
     try:
         result = table().update_item(Key={"shelterId": shelter_id}, UpdateExpression="SET " + ", ".join(updates),
-                                     ConditionExpression="#v = :old", ExpressionAttributeNames=names,
+                                     ConditionExpression="#v = :old AND #owner = :owner", ExpressionAttributeNames=names,
                                      ExpressionAttributeValues=json.loads(json.dumps(values), parse_float=Decimal), ReturnValues="ALL_NEW")
     except ClientError as exc:
         if exc.response["Error"]["Code"] == "ConditionalCheckFailedException":
@@ -139,14 +138,18 @@ def handler(event, context):
         if method == "POST" and path == "/recommend":
             validate_request(body)
             return response(200, {"recommendations": recommend(all_shelters(), body)})
-        sub, groups = identity(event)
-        if not sub:
+        claims, groups = principal(event)
+        if not claims:
             return response(401, {"error": "Authentication required"})
+        if method == "GET" and path == "/me/shelters":
+            if "operator" not in groups:
+                return response(403, {"error": "Operator access required"})
+            return response(200, [public_shelter(s) for s in all_shelters() if s.get("operatorSub") == claims["sub"]])
         if method == "PATCH" and len(parts) == 2 and parts[0] == "shelters":
             return update(event, parts[1], body)
         if method == "PATCH" and len(parts) == 3 and parts[0] == "shelters" and parts[2] == "resources":
             return update(event, parts[1], body, True)
-        if "ngo" not in groups:
+        if not groups.intersection({"ngo", "ngo_viewer"}):
             return response(403, {"error": "NGO access required"})
         shelters = all_shelters()
         if method == "GET" and path == "/alerts":

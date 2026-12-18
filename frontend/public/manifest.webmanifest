@@ -3,7 +3,7 @@
   "short_name": "REFUAR",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f0fdfa",
-  "theme_color": "#092e2c",
+  "background_color": "#F4F6F8",
+  "theme_color": "#101D2E",
   "icons": [{"src":"/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
 }

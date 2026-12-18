@@ -1,0 +1,13 @@
+.ui-sheet-overlay { position: fixed; z-index: 30; inset: 0; background: #101d2e80; }
+.ui-sheet {
+  position: fixed; z-index: 31; inset: 0 0 0 auto; width: min(100%, 460px);
+  display: flex; flex-direction: column; background: white; color: #1d2939;
+  border-inline-start: 1px solid #e2e8f0;
+}
+.ui-sheet-header {
+  display: flex; justify-content: space-between; align-items: start; gap: 16px;
+  border-block-end: 1px solid #e2e8f0; padding: 20px 24px;
+}
+.ui-sheet-header h2 { margin: 0 0 6px; font-size: 23px; }
+.ui-sheet-header p { margin: 0; color: #47566b; }
+.ui-sheet-body { overflow: auto; padding: 12px 24px 26px; }

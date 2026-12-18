@@ -15,13 +15,14 @@ class FakeTable:
 
     def update_item(self, **kwargs):
         self.writes += 1
-        assert kwargs["ConditionExpression"] == "#v = :old"
+        assert kwargs["ConditionExpression"] == "#v = :old AND #owner = :owner"
+        assert kwargs["ExpressionAttributeValues"][":owner"] == "owner"
         assert kwargs["ExpressionAttributeValues"][":old"] == 2
         return {"Attributes": {**self.item, "occupied": 6, "version": 3}}
 
 
 def event(sub="owner", groups="[operator]"):
-    return {"requestContext": {"authorizer": {"jwt": {"claims": {"sub": sub, "cognito:groups": groups}}}}}
+    return {"requestContext": {"authorizer": {"jwt": {"claims": {"sub": sub, "token_use": "id", "cognito:groups": groups}}}}}
 
 
 def test_operator_must_own_shelter(monkeypatch):
@@ -47,3 +48,25 @@ def test_valid_update_uses_conditional_write(monkeypatch):
     assert result["statusCode"] == 200
     assert json.loads(result["body"])["availableCapacity"] == 4
     assert fake.writes == 1
+
+
+
+def test_operator_lists_only_assigned_shelters(monkeypatch):
+    own = FakeTable().item
+    monkeypatch.setattr(refuar_api, "all_shelters", lambda: [own, {**own, "shelterId": "SH002", "operatorSub": "other"}])
+    request = event()
+    request["rawPath"] = "/me/shelters"
+    result = refuar_api.handler(request, None)
+    assert result["statusCode"] == 200
+    assert [record["shelterId"] for record in json.loads(result["body"])] == ["SH001"]
+
+
+def test_ngo_cannot_list_operator_shelters():
+    request = event(groups="[ngo_viewer]")
+    request["rawPath"] = "/me/shelters"
+    assert refuar_api.handler(request, None)["statusCode"] == 403
+
+
+def test_private_route_rejects_unverified_claims():
+    request = {"rawPath": "/me/shelters", "body": '{"sub":"owner","cognito:groups":["operator"]}'}
+    assert refuar_api.handler(request, None)["statusCode"] == 401

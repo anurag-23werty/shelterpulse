@@ -44,9 +44,8 @@ def can_view_report(user, report):
     return ok
 
 
-def user_from_claims(claims):
-    groups = claims.get("cognito:groups", "")
-    if isinstance(groups, str):
-        groups = groups.strip("[]").replace(",", " ").split()
-    role = "coordinator" if "coordinator" in groups else "field_team" if "field_team" in groups else "ngo_viewer"
-    return {"sub": claims.get("sub", "anon"), "role": role, "team": claims.get("custom:team", "")}
+def user_from_claims(claims, groups):
+    role = next((role for role in ("coordinator", "field_team", "ngo_viewer") if role in groups), None)
+    if role is None and "ngo" in groups:
+        role = "ngo_viewer"
+    return {"sub": claims["sub"], "role": role, "team": claims.get("custom:team", "")}

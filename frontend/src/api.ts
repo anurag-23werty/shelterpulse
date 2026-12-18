@@ -1,4 +1,4 @@
-import { fetchAuthSession } from "aws-amplify/auth";
+import { staffToken } from "./auth/staff";
 import seed from "../../data/refuar-shelters.json";
 import type { Alert, Needs, Recommendation, Shelter } from "./types";
 
@@ -18,9 +18,7 @@ const cachedShelters = (): Shelter[] => (JSON.parse(localStorage.getItem("refuar
 async function call<T>(path: string, method = "GET", body?: unknown, privateRoute = false): Promise<T> {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (privateRoute) {
-    const token = (await fetchAuthSession()).tokens?.idToken?.toString();
-    if (!token) throw new Error("Sign in to continue");
-    headers.Authorization = `Bearer ${token}`;
+    headers.Authorization = `Bearer ${await staffToken()}`;
   }
   const r = await fetch(`${BASE}${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
   if (!r.ok) throw new Error(`${r.status}: ${(await r.json()).error ?? "Request failed"}`);
@@ -39,6 +37,7 @@ const demoRecommend = (needs: Needs, shelters = stored()): Recommendation[] => s
 const demoAlerts = (): Alert[] => stored().flatMap(s => ([ ["waterLitres", s.occupied * 2], ["foodServings", s.occupied], ["blankets", s.occupied] ] as [keyof Shelter["resources"], number][]).filter(([k, threshold]) => s.resources[k] < threshold).map(([k, threshold]) => ({ shelterId: s.shelterId, shelterName: s.name, resource: k, current: s.resources[k], threshold, deficit: threshold - s.resources[k], severity: (s.resources[k] < threshold / 2 ? "CRITICAL" : "WARNING") as Alert["severity"] })));
 
 export const api = {
+  operatorShelters: async (): Promise<Shelter[]> => mockMode ? stored() : call("/me/shelters", "GET", undefined, true),
   shelters: async (): Promise<Shelter[]> => {
     if (mockMode) return stored();
     try {

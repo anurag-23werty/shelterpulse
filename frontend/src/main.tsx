@@ -2,15 +2,20 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { Amplify } from "aws-amplify";
 import App from "./App";
+import { cognitoUserPoolsTokenProvider } from "aws-amplify/auth/cognito";
+import { sessionStorage as authSessionStorage } from "aws-amplify/utils";
+import { StaffProvider, staffConfigured, trainingMode } from "./auth/staff";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./styles.css";
 
-Amplify.configure({
+if (staffConfigured && !trainingMode) Amplify.configure({
   Auth: { Cognito: {
     userPoolId: import.meta.env.VITE_USER_POOL_ID ?? "",
     userPoolClientId: import.meta.env.VITE_USER_POOL_CLIENT_ID ?? "",
   } },
 });
 
-ReactDOM.createRoot(document.getElementById("root")!).render(<React.StrictMode><App /></React.StrictMode>);
+cognitoUserPoolsTokenProvider.setKeyValueStorage(authSessionStorage);
+
+ReactDOM.createRoot(document.getElementById("root")!).render(<React.StrictMode><StaffProvider><App /></StaffProvider></React.StrictMode>);
 if ("serviceWorker" in navigator) window.addEventListener("load", () => { void navigator.serviceWorker.register("/sw.js"); });
