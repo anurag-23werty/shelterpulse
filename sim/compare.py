@@ -7,7 +7,7 @@ Every policy gets the same calls, teams, eligibility rules (the production Cedar
   own_area      how DUSIB works today: each team answers only calls in its own area, oldest first
   fcfs          city-wide: oldest call first, nearest free team
   nearest       city-wide: newest call first, nearest free team
-  shelterpulse  production scoring + optimiser.plan on the forecast's pessimistic free beds (P10)
+  shelterpulse  production scoring + optimiser.plan on forecast free beds (P10, else P50)
 The first three trust the last reported occupancy.
 High priority = critical, or score >= 70 once waiting 30 min: fixed per call, so it does not depend on the policy.
 People never reached count as waiting until 04:00, so no policy gains by ignoring them.
@@ -29,8 +29,8 @@ from sim.simulate_night import SHIFT_MIN, inputs, make_night  # noqa: E402
 
 POLICIES = ["own_area", "fcfs", "nearest", "shelterpulse"]
 ABLATION = "shelterpulse_no_forecast"   # same scoring + optimiser, but trusts the last reported occupancy
-BACKUP = "shelterpulse_p50_backup"      # proposed: if no shelter has a P10 bed, accept the best P50 one
-VARIANTS = [ABLATION, BACKUP]
+P10_ONLY = "shelterpulse_p10_only"      # the earlier rule: never use a shelter without a P10 bed
+VARIANTS = [ABLATION, P10_ONLY]
 HANDLING_MIN = 10          # pickup + drop-off, split evenly
 RADIUS_KM, NEAR = 8, 15    # as in opensearch_client.shelters_near
 COORDINATOR = {"sub": "sim", "role": "coordinator", "team": ""}
@@ -104,17 +104,17 @@ def run_night(seed, policy, n_teams, load=1.0):
         return 0 if s["known_full"] else s["forecast"]["p50"] - s["pending_placements"]
 
     def pick_shelter(r, tried=()):
-        for free_of in (believed_free, p50_free) if policy == BACKUP else (believed_free,):
+        for free_of in (believed_free, p50_free) if ours and policy != P10_ONLY else (believed_free,):
             for s in r["near"]:
                 if s["shelter_code"] not in tried and eligible(r, s) and free_of(s) >= r["group_size"]:
                     return s
         return None
 
     def candidates(r):
-        """Shelters offered to the optimiser; with BACKUP, P50 stands in for P10 when no P10 bed exists."""
-        if policy != BACKUP or any(eligible(r, s) and believed_free(s) >= r["group_size"] for s in r["near"]):
+        """Shelters offered to the optimiser. Hiding P50 turns its fallback off."""
+        if policy != P10_ONLY:
             return r["near"]
-        return [{**s, "forecast": {**s["forecast"], "p10": s["forecast"]["p50"]}} for s in r["near"]]
+        return [{**s, "forecast": {**s["forecast"], "p50": s["forecast"]["p10"]}} for s in r["near"]]
 
     def dispatch(team, r, s, now):
         """Play the whole trip forward; the team is busy until it ends."""
@@ -209,9 +209,9 @@ def compare(pool, nights, teams, load=1.0):
     return {"nights": len(nights), "teams": teams, "load": load, "variants": {v: means.pop(v) for v in VARIANTS},
             "policies": means,
             "hp_wait_saved_min": {f"{ours} vs {p}": gain(p, ours, "hp_wait_min")
-                                  for ours in ("shelterpulse", BACKUP) for p in POLICIES[:3]},
+                                  for ours in ("shelterpulse", P10_ONLY) for p in POLICIES[:3]},
             "wrong_trips_saved": {f"{ours} vs {p}": gain(p, ours, "wrong_shelter_trips")
-                                  for ours in ("shelterpulse", BACKUP) for p in POLICIES[:3]}}
+                                  for ours in ("shelterpulse", P10_ONLY) for p in POLICIES[:3]}}
 
 
 if __name__ == "__main__":
