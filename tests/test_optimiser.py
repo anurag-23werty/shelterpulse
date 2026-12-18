@@ -1,3 +1,4 @@
+from shelterpulse.opensearch_client import shelters_near
 from shelterpulse.optimiser import plan
 
 
@@ -54,3 +55,12 @@ def test_denied_shelter_is_checked_once():
     plan([REPORT], TEAM, lambda r: [shelter("001", 28.6, 2, 3), shelter("002", 28.6, 0, 3)],
          lambda r, s: (seen.append(s["shelter_code"]), (False, "no"))[1])
     assert sorted(seen) == ["001", "002"]
+
+
+def test_full_and_silent_shelters_do_not_hide_an_empty_one():
+    crowd = [shelter(f"{i:03}", 28.6 + i * 1e-4, 0, 0) for i in range(1, 31)]
+    empty = shelter("900", 28.61, 40, 48)
+    promised = shelter("901", 28.605, 1, 2, pending_placements=2)
+    near = shelters_near(28.6, 77.2, crowd + [promised, empty])
+    assert [s["shelter_code"] for s in near] == ["900"]
+    assert plan([REPORT], TEAM, lambda r: near, allow_all)[0]["shelter"] == "900"

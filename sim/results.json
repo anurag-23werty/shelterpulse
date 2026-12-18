@@ -4,171 +4,171 @@
   "load": 1.0,
   "variants": {
     "shelterpulse_no_forecast": {
-      "hp_wait_min": 16.69,
-      "hp_over_30_pct": 13.5,
-      "wrong_shelter_trips": 4.89,
-      "placed": 80.34,
-      "all_wait_min": 18.15,
-      "low_wait_min": 18.62,
-      "reached_pct": 92.49,
-      "no_bed_found": 0.45,
-      "drive_min_per_call": 13.86,
+      "hp_wait_min": 14.01,
+      "hp_over_30_pct": 11.41,
+      "wrong_shelter_trips": 5.18,
+      "placed": 83.17,
+      "all_wait_min": 16.36,
+      "low_wait_min": 16.98,
+      "reached_pct": 94.41,
+      "no_bed_found": 0.0,
+      "drive_min_per_call": 13.96,
       "reports": 118.38,
       "hp_reports": 23.5
     },
     "shelterpulse_p10_only": {
-      "hp_wait_min": 25.08,
-      "hp_over_30_pct": 16.99,
-      "wrong_shelter_trips": 2.37,
-      "placed": 76.66,
-      "all_wait_min": 27.11,
-      "low_wait_min": 27.66,
-      "reached_pct": 87.43,
-      "no_bed_found": 0.35,
-      "drive_min_per_call": 13.42,
+      "hp_wait_min": 14.37,
+      "hp_over_30_pct": 11.91,
+      "wrong_shelter_trips": 2.4,
+      "placed": 82.9,
+      "all_wait_min": 16.67,
+      "low_wait_min": 17.26,
+      "reached_pct": 94.32,
+      "no_bed_found": 0.01,
+      "drive_min_per_call": 14.32,
       "reports": 118.38,
       "hp_reports": 23.5
     }
   },
   "policies": {
     "own_area": {
-      "hp_wait_min": 24.87,
-      "hp_over_30_pct": 23.0,
-      "wrong_shelter_trips": 4.36,
-      "placed": 74.07,
-      "all_wait_min": 24.22,
-      "low_wait_min": 24.15,
-      "reached_pct": 89.2,
-      "no_bed_found": 0.33,
-      "drive_min_per_call": 7.67,
+      "hp_wait_min": 24.24,
+      "hp_over_30_pct": 23.15,
+      "wrong_shelter_trips": 4.58,
+      "placed": 75.1,
+      "all_wait_min": 23.8,
+      "low_wait_min": 23.74,
+      "reached_pct": 89.76,
+      "no_bed_found": 0.0,
+      "drive_min_per_call": 7.68,
       "reports": 118.38,
       "hp_reports": 23.5
     },
     "fcfs": {
-      "hp_wait_min": 26.65,
-      "hp_over_30_pct": 23.99,
-      "wrong_shelter_trips": 4.63,
-      "placed": 70.23,
-      "all_wait_min": 26.42,
-      "low_wait_min": 26.43,
-      "reached_pct": 87.05,
-      "no_bed_found": 0.43,
-      "drive_min_per_call": 17.01,
+      "hp_wait_min": 24.92,
+      "hp_over_30_pct": 23.05,
+      "wrong_shelter_trips": 4.91,
+      "placed": 72.16,
+      "all_wait_min": 25.21,
+      "low_wait_min": 25.29,
+      "reached_pct": 88.32,
+      "no_bed_found": 0.0,
+      "drive_min_per_call": 17.3,
       "reports": 118.38,
       "hp_reports": 23.5
     },
     "nearest": {
-      "hp_wait_min": 26.25,
-      "hp_over_30_pct": 20.39,
-      "wrong_shelter_trips": 4.64,
-      "placed": 70.12,
-      "all_wait_min": 26.28,
-      "low_wait_min": 26.33,
-      "reached_pct": 87.04,
-      "no_bed_found": 0.44,
-      "drive_min_per_call": 16.99,
+      "hp_wait_min": 24.61,
+      "hp_over_30_pct": 19.45,
+      "wrong_shelter_trips": 4.93,
+      "placed": 72.06,
+      "all_wait_min": 25.14,
+      "low_wait_min": 25.25,
+      "reached_pct": 88.27,
+      "no_bed_found": 0.0,
+      "drive_min_per_call": 17.27,
       "reports": 118.38,
       "hp_reports": 23.5
     },
     "shelterpulse": {
-      "hp_wait_min": 17.39,
-      "hp_over_30_pct": 13.73,
-      "wrong_shelter_trips": 4.18,
-      "placed": 79.89,
-      "all_wait_min": 18.72,
-      "low_wait_min": 19.14,
-      "reached_pct": 92.12,
-      "no_bed_found": 0.49,
-      "drive_min_per_call": 13.9,
+      "hp_wait_min": 14.3,
+      "hp_over_30_pct": 11.89,
+      "wrong_shelter_trips": 2.43,
+      "placed": 83.06,
+      "all_wait_min": 16.63,
+      "low_wait_min": 17.23,
+      "reached_pct": 94.37,
+      "no_bed_found": 0.0,
+      "drive_min_per_call": 14.32,
       "reports": 118.38,
       "hp_reports": 23.5
     }
   },
   "hp_wait_saved_min": {
     "shelterpulse vs own_area": {
-      "mean": 7.5,
+      "mean": 9.9,
       "ci95": [
-        6.0,
-        9.0
+        8.4,
+        11.7
       ]
     },
     "shelterpulse vs fcfs": {
-      "mean": 9.3,
+      "mean": 10.6,
       "ci95": [
-        6.7,
-        11.8
+        8.0,
+        13.4
       ]
     },
     "shelterpulse vs nearest": {
-      "mean": 8.9,
+      "mean": 10.3,
       "ci95": [
-        6.4,
-        11.6
+        7.7,
+        13.2
       ]
     },
     "shelterpulse_p10_only vs own_area": {
-      "mean": -0.2,
+      "mean": 9.9,
       "ci95": [
-        -2.6,
-        2.1
+        8.3,
+        11.6
       ]
     },
     "shelterpulse_p10_only vs fcfs": {
-      "mean": 1.6,
+      "mean": 10.6,
       "ci95": [
-        -1.4,
-        4.8
+        7.9,
+        13.4
       ]
     },
     "shelterpulse_p10_only vs nearest": {
-      "mean": 1.2,
+      "mean": 10.2,
       "ci95": [
-        -1.8,
-        4.4
+        7.6,
+        13.1
       ]
     }
   },
   "wrong_trips_saved": {
     "shelterpulse vs own_area": {
-      "mean": 0.2,
+      "mean": 2.1,
       "ci95": [
-        -0.0,
-        0.4
+        1.9,
+        2.5
       ]
     },
     "shelterpulse vs fcfs": {
-      "mean": 0.4,
+      "mean": 2.5,
       "ci95": [
-        0.3,
-        0.6
+        2.2,
+        2.8
       ]
     },
     "shelterpulse vs nearest": {
-      "mean": 0.5,
+      "mean": 2.5,
       "ci95": [
-        0.3,
-        0.6
+        2.2,
+        2.8
       ]
     },
     "shelterpulse_p10_only vs own_area": {
-      "mean": 2.0,
+      "mean": 2.2,
       "ci95": [
-        1.7,
-        2.3
+        1.9,
+        2.5
       ]
     },
     "shelterpulse_p10_only vs fcfs": {
-      "mean": 2.3,
+      "mean": 2.5,
       "ci95": [
-        2.0,
-        2.6
+        2.2,
+        2.8
       ]
     },
     "shelterpulse_p10_only vs nearest": {
-      "mean": 2.3,
+      "mean": 2.5,
       "ci95": [
-        2.0,
-        2.6
+        2.2,
+        2.9
       ]
     }
   },
@@ -180,150 +180,150 @@
       "load": 1.0,
       "variants": {
         "shelterpulse_no_forecast": {
-          "hp_wait_min": 31.41,
-          "hp_over_30_pct": 38.28,
-          "wrong_shelter_trips": 4.62,
-          "placed": 68.02,
-          "all_wait_min": 42.46,
-          "low_wait_min": 45.11,
-          "reached_pct": 83.2,
-          "no_bed_found": 0.48,
-          "drive_min_per_call": 18.91,
+          "hp_wait_min": 30.07,
+          "hp_over_30_pct": 37.29,
+          "wrong_shelter_trips": 5.02,
+          "placed": 70.0,
+          "all_wait_min": 41.55,
+          "low_wait_min": 44.37,
+          "reached_pct": 84.37,
+          "no_bed_found": 0.0,
+          "drive_min_per_call": 18.65,
           "reports": 115.4,
           "hp_reports": 21.57
         },
         "shelterpulse_p10_only": {
-          "hp_wait_min": 40.65,
-          "hp_over_30_pct": 41.42,
-          "wrong_shelter_trips": 2.27,
-          "placed": 65.27,
-          "all_wait_min": 49.6,
-          "low_wait_min": 51.66,
-          "reached_pct": 78.52,
-          "no_bed_found": 0.42,
-          "drive_min_per_call": 19.74,
+          "hp_wait_min": 30.14,
+          "hp_over_30_pct": 37.27,
+          "wrong_shelter_trips": 2.3,
+          "placed": 69.91,
+          "all_wait_min": 41.93,
+          "low_wait_min": 44.84,
+          "reached_pct": 83.96,
+          "no_bed_found": 0.0,
+          "drive_min_per_call": 18.75,
           "reports": 115.4,
           "hp_reports": 21.57
         }
       },
       "policies": {
         "own_area": {
-          "hp_wait_min": 66.22,
-          "hp_over_30_pct": 57.84,
-          "wrong_shelter_trips": 3.22,
-          "placed": 52.68,
-          "all_wait_min": 63.52,
-          "low_wait_min": 63.04,
-          "reached_pct": 68.21,
-          "no_bed_found": 0.23,
+          "hp_wait_min": 66.23,
+          "hp_over_30_pct": 58.03,
+          "wrong_shelter_trips": 3.3,
+          "placed": 53.32,
+          "all_wait_min": 63.43,
+          "low_wait_min": 62.92,
+          "reached_pct": 68.31,
+          "no_bed_found": 0.0,
           "drive_min_per_call": 12.16,
           "reports": 115.4,
           "hp_reports": 21.57
         },
         "fcfs": {
-          "hp_wait_min": 78.03,
-          "hp_over_30_pct": 73.35,
-          "wrong_shelter_trips": 3.53,
-          "placed": 44.19,
-          "all_wait_min": 77.34,
-          "low_wait_min": 77.33,
-          "reached_pct": 58.2,
-          "no_bed_found": 0.3,
-          "drive_min_per_call": 32.16,
+          "hp_wait_min": 77.58,
+          "hp_over_30_pct": 73.37,
+          "wrong_shelter_trips": 3.78,
+          "placed": 44.8,
+          "all_wait_min": 77.11,
+          "low_wait_min": 77.17,
+          "reached_pct": 58.39,
+          "no_bed_found": 0.0,
+          "drive_min_per_call": 32.13,
           "reports": 115.4,
           "hp_reports": 21.57
         },
         "nearest": {
-          "hp_wait_min": 78.07,
-          "hp_over_30_pct": 62.65,
-          "wrong_shelter_trips": 3.3,
-          "placed": 44.44,
-          "all_wait_min": 78.58,
-          "low_wait_min": 78.67,
-          "reached_pct": 57.97,
-          "no_bed_found": 0.26,
-          "drive_min_per_call": 32.47,
+          "hp_wait_min": 77.94,
+          "hp_over_30_pct": 62.44,
+          "wrong_shelter_trips": 3.51,
+          "placed": 45.12,
+          "all_wait_min": 78.49,
+          "low_wait_min": 78.6,
+          "reached_pct": 57.99,
+          "no_bed_found": 0.0,
+          "drive_min_per_call": 32.5,
           "reports": 115.4,
           "hp_reports": 21.57
         },
         "shelterpulse": {
-          "hp_wait_min": 32.54,
-          "hp_over_30_pct": 38.98,
-          "wrong_shelter_trips": 4.01,
-          "placed": 68.09,
-          "all_wait_min": 42.63,
-          "low_wait_min": 45.11,
-          "reached_pct": 82.99,
-          "no_bed_found": 0.52,
-          "drive_min_per_call": 18.87,
+          "hp_wait_min": 30.01,
+          "hp_over_30_pct": 37.28,
+          "wrong_shelter_trips": 2.32,
+          "placed": 69.98,
+          "all_wait_min": 41.92,
+          "low_wait_min": 44.86,
+          "reached_pct": 83.95,
+          "no_bed_found": 0.0,
+          "drive_min_per_call": 18.77,
           "reports": 115.4,
           "hp_reports": 21.57
         }
       },
       "hp_wait_saved_min": {
         "shelterpulse vs own_area": {
-          "mean": 33.7,
+          "mean": 36.2,
           "ci95": [
-            28.1,
-            39.8
+            30.2,
+            42.5
           ]
         },
         "shelterpulse vs fcfs": {
-          "mean": 45.5,
+          "mean": 47.6,
           "ci95": [
-            38.2,
-            52.5
+            40.0,
+            54.7
           ]
         },
         "shelterpulse vs nearest": {
-          "mean": 45.5,
+          "mean": 47.9,
           "ci95": [
-            38.3,
-            53.2
+            40.3,
+            55.7
           ]
         },
         "shelterpulse_p10_only vs own_area": {
-          "mean": 25.6,
+          "mean": 36.1,
           "ci95": [
-            18.2,
-            33.1
+            30.0,
+            42.3
           ]
         },
         "shelterpulse_p10_only vs fcfs": {
-          "mean": 37.4,
+          "mean": 47.4,
           "ci95": [
-            29.0,
-            45.3
+            39.9,
+            54.6
           ]
         },
         "shelterpulse_p10_only vs nearest": {
-          "mean": 37.4,
+          "mean": 47.8,
           "ci95": [
-            28.7,
-            45.8
+            40.2,
+            55.6
           ]
         }
       },
       "wrong_trips_saved": {
         "shelterpulse vs own_area": {
-          "mean": -0.8,
+          "mean": 1.0,
           "ci95": [
-            -1.3,
-            -0.3
+            0.4,
+            1.6
           ]
         },
         "shelterpulse vs fcfs": {
-          "mean": -0.5,
+          "mean": 1.5,
           "ci95": [
-            -0.9,
-            -0.0
+            0.9,
+            2.0
           ]
         },
         "shelterpulse vs nearest": {
-          "mean": -0.7,
+          "mean": 1.2,
           "ci95": [
-            -1.2,
-            -0.3
+            0.6,
+            1.8
           ]
         },
         "shelterpulse_p10_only vs own_area": {
@@ -334,17 +334,17 @@
           ]
         },
         "shelterpulse_p10_only vs fcfs": {
-          "mean": 1.3,
+          "mean": 1.5,
           "ci95": [
-            0.8,
-            1.8
+            0.9,
+            2.1
           ]
         },
         "shelterpulse_p10_only vs nearest": {
-          "mean": 1.0,
+          "mean": 1.2,
           "ci95": [
-            0.5,
-            1.5
+            0.7,
+            1.8
           ]
         }
       }
@@ -356,171 +356,171 @@
       "load": 2.0,
       "variants": {
         "shelterpulse_no_forecast": {
-          "hp_wait_min": 26.61,
-          "hp_over_30_pct": 27.59,
-          "wrong_shelter_trips": 6.72,
-          "placed": 138.89,
-          "all_wait_min": 34.42,
-          "low_wait_min": 36.43,
-          "reached_pct": 84.78,
-          "no_bed_found": 0.64,
-          "drive_min_per_call": 17.0,
+          "hp_wait_min": 21.74,
+          "hp_over_30_pct": 23.83,
+          "wrong_shelter_trips": 6.85,
+          "placed": 144.95,
+          "all_wait_min": 31.02,
+          "low_wait_min": 33.35,
+          "reached_pct": 88.26,
+          "no_bed_found": 0.0,
+          "drive_min_per_call": 16.47,
           "reports": 229.41,
           "hp_reports": 44.4
         },
         "shelterpulse_p10_only": {
-          "hp_wait_min": 33.2,
-          "hp_over_30_pct": 28.23,
-          "wrong_shelter_trips": 2.91,
-          "placed": 133.85,
-          "all_wait_min": 41.04,
-          "low_wait_min": 42.89,
-          "reached_pct": 81.06,
-          "no_bed_found": 0.44,
-          "drive_min_per_call": 16.71,
+          "hp_wait_min": 22.42,
+          "hp_over_30_pct": 24.1,
+          "wrong_shelter_trips": 2.93,
+          "placed": 144.54,
+          "all_wait_min": 31.54,
+          "low_wait_min": 33.8,
+          "reached_pct": 87.92,
+          "no_bed_found": 0.0,
+          "drive_min_per_call": 16.68,
           "reports": 229.41,
           "hp_reports": 44.4
         }
       },
       "policies": {
         "own_area": {
-          "hp_wait_min": 47.52,
-          "hp_over_30_pct": 44.41,
-          "wrong_shelter_trips": 5.62,
-          "placed": 116.91,
-          "all_wait_min": 47.34,
-          "low_wait_min": 47.41,
-          "reached_pct": 76.45,
-          "no_bed_found": 0.52,
-          "drive_min_per_call": 7.55,
+          "hp_wait_min": 47.25,
+          "hp_over_30_pct": 44.47,
+          "wrong_shelter_trips": 5.9,
+          "placed": 118.26,
+          "all_wait_min": 47.11,
+          "low_wait_min": 47.17,
+          "reached_pct": 76.76,
+          "no_bed_found": 0.0,
+          "drive_min_per_call": 7.54,
           "reports": 229.41,
           "hp_reports": 44.4
         },
         "fcfs": {
-          "hp_wait_min": 69.71,
-          "hp_over_30_pct": 67.31,
-          "wrong_shelter_trips": 5.64,
-          "placed": 91.84,
-          "all_wait_min": 69.47,
-          "low_wait_min": 69.47,
-          "reached_pct": 61.52,
-          "no_bed_found": 0.59,
-          "drive_min_per_call": 29.29,
+          "hp_wait_min": 69.74,
+          "hp_over_30_pct": 68.4,
+          "wrong_shelter_trips": 5.98,
+          "placed": 92.95,
+          "all_wait_min": 69.29,
+          "low_wait_min": 69.21,
+          "reached_pct": 61.67,
+          "no_bed_found": 0.0,
+          "drive_min_per_call": 29.61,
           "reports": 229.41,
           "hp_reports": 44.4
         },
         "nearest": {
-          "hp_wait_min": 68.89,
-          "hp_over_30_pct": 55.43,
-          "wrong_shelter_trips": 5.56,
-          "placed": 92.35,
-          "all_wait_min": 69.79,
-          "low_wait_min": 70.01,
-          "reached_pct": 61.43,
-          "no_bed_found": 0.62,
-          "drive_min_per_call": 29.26,
+          "hp_wait_min": 69.14,
+          "hp_over_30_pct": 55.26,
+          "wrong_shelter_trips": 5.75,
+          "placed": 94.07,
+          "all_wait_min": 69.42,
+          "low_wait_min": 69.49,
+          "reached_pct": 61.88,
+          "no_bed_found": 0.0,
+          "drive_min_per_call": 29.46,
           "reports": 229.41,
           "hp_reports": 44.4
         },
         "shelterpulse": {
-          "hp_wait_min": 26.95,
-          "hp_over_30_pct": 27.12,
-          "wrong_shelter_trips": 5.37,
-          "placed": 138.14,
-          "all_wait_min": 34.87,
-          "low_wait_min": 36.91,
-          "reached_pct": 84.35,
-          "no_bed_found": 0.77,
-          "drive_min_per_call": 17.09,
+          "hp_wait_min": 21.99,
+          "hp_over_30_pct": 23.66,
+          "wrong_shelter_trips": 2.98,
+          "placed": 144.85,
+          "all_wait_min": 31.43,
+          "low_wait_min": 33.76,
+          "reached_pct": 88.01,
+          "no_bed_found": 0.0,
+          "drive_min_per_call": 16.65,
           "reports": 229.41,
           "hp_reports": 44.4
         }
       },
       "hp_wait_saved_min": {
         "shelterpulse vs own_area": {
-          "mean": 20.6,
+          "mean": 25.3,
           "ci95": [
-            16.1,
-            25.5
+            20.5,
+            30.2
           ]
         },
         "shelterpulse vs fcfs": {
-          "mean": 42.8,
+          "mean": 47.7,
           "ci95": [
-            35.6,
-            50.2
+            40.4,
+            55.4
           ]
         },
         "shelterpulse vs nearest": {
-          "mean": 41.9,
+          "mean": 47.1,
           "ci95": [
-            34.9,
-            49.4
+            39.5,
+            54.7
           ]
         },
         "shelterpulse_p10_only vs own_area": {
-          "mean": 14.3,
+          "mean": 24.8,
           "ci95": [
-            9.0,
-            19.6
+            20.2,
+            29.8
           ]
         },
         "shelterpulse_p10_only vs fcfs": {
-          "mean": 36.5,
+          "mean": 47.3,
           "ci95": [
-            28.7,
-            43.9
+            39.9,
+            54.9
           ]
         },
         "shelterpulse_p10_only vs nearest": {
-          "mean": 35.7,
+          "mean": 46.7,
           "ci95": [
-            28.1,
-            43.0
+            39.2,
+            54.3
           ]
         }
       },
       "wrong_trips_saved": {
         "shelterpulse vs own_area": {
-          "mean": 0.2,
+          "mean": 2.9,
           "ci95": [
-            -0.1,
-            0.7
+            2.2,
+            3.7
           ]
         },
         "shelterpulse vs fcfs": {
-          "mean": 0.3,
+          "mean": 3.0,
           "ci95": [
-            -0.1,
-            0.7
+            2.2,
+            3.8
           ]
         },
         "shelterpulse vs nearest": {
-          "mean": 0.2,
+          "mean": 2.8,
           "ci95": [
-            -0.1,
-            0.5
+            2.1,
+            3.5
           ]
         },
         "shelterpulse_p10_only vs own_area": {
-          "mean": 2.7,
+          "mean": 3.0,
           "ci95": [
-            2.0,
-            3.4
+            2.2,
+            3.7
           ]
         },
         "shelterpulse_p10_only vs fcfs": {
-          "mean": 2.7,
+          "mean": 3.0,
           "ci95": [
-            2.0,
-            3.4
+            2.3,
+            3.8
           ]
         },
         "shelterpulse_p10_only vs nearest": {
-          "mean": 2.6,
+          "mean": 2.8,
           "ci95": [
-            2.0,
-            3.3
+            2.1,
+            3.5
           ]
         }
       }
@@ -532,171 +532,171 @@
       "load": 2.0,
       "variants": {
         "shelterpulse_no_forecast": {
-          "hp_wait_min": 39.72,
-          "hp_over_30_pct": 37.57,
-          "wrong_shelter_trips": 6.04,
-          "placed": 101.69,
-          "all_wait_min": 69.74,
-          "low_wait_min": 77.14,
-          "reached_pct": 66.29,
-          "no_bed_found": 0.63,
-          "drive_min_per_call": 11.06,
+          "hp_wait_min": 37.19,
+          "hp_over_30_pct": 35.36,
+          "wrong_shelter_trips": 6.38,
+          "placed": 104.02,
+          "all_wait_min": 69.04,
+          "low_wait_min": 76.88,
+          "reached_pct": 67.03,
+          "no_bed_found": 0.0,
+          "drive_min_per_call": 10.85,
           "reports": 229.41,
           "hp_reports": 44.4
         },
         "shelterpulse_p10_only": {
-          "hp_wait_min": 45.9,
-          "hp_over_30_pct": 39.63,
-          "wrong_shelter_trips": 2.69,
-          "placed": 99.31,
-          "all_wait_min": 74.06,
-          "low_wait_min": 80.87,
-          "reached_pct": 64.08,
-          "no_bed_found": 0.4,
-          "drive_min_per_call": 11.69,
+          "hp_wait_min": 37.51,
+          "hp_over_30_pct": 36.27,
+          "wrong_shelter_trips": 2.67,
+          "placed": 103.26,
+          "all_wait_min": 70.1,
+          "low_wait_min": 78.17,
+          "reached_pct": 66.78,
+          "no_bed_found": 0.0,
+          "drive_min_per_call": 10.94,
           "reports": 229.41,
           "hp_reports": 44.4
         }
       },
       "policies": {
         "own_area": {
-          "hp_wait_min": 95.86,
+          "hp_wait_min": 95.82,
           "hp_over_30_pct": 73.07,
-          "wrong_shelter_trips": 3.27,
-          "placed": 71.41,
-          "all_wait_min": 96.2,
-          "low_wait_min": 96.32,
-          "reached_pct": 48.36,
-          "no_bed_found": 0.17,
-          "drive_min_per_call": 11.66,
+          "wrong_shelter_trips": 3.44,
+          "placed": 72.0,
+          "all_wait_min": 96.19,
+          "low_wait_min": 96.31,
+          "reached_pct": 48.38,
+          "no_bed_found": 0.0,
+          "drive_min_per_call": 11.65,
           "reports": 229.41,
           "hp_reports": 44.4
         },
         "fcfs": {
-          "hp_wait_min": 122.95,
+          "hp_wait_min": 122.83,
           "hp_over_30_pct": 88.72,
-          "wrong_shelter_trips": 3.44,
-          "placed": 46.01,
-          "all_wait_min": 123.65,
-          "low_wait_min": 123.66,
+          "wrong_shelter_trips": 3.62,
+          "placed": 46.56,
+          "all_wait_min": 123.58,
+          "low_wait_min": 123.6,
           "reached_pct": 31.61,
-          "no_bed_found": 0.28,
-          "drive_min_per_call": 33.92,
+          "no_bed_found": 0.0,
+          "drive_min_per_call": 33.93,
           "reports": 229.41,
           "hp_reports": 44.4
         },
         "nearest": {
-          "hp_wait_min": 119.55,
-          "hp_over_30_pct": 75.79,
-          "wrong_shelter_trips": 3.48,
-          "placed": 46.42,
-          "all_wait_min": 123.45,
-          "low_wait_min": 123.98,
-          "reached_pct": 31.64,
-          "no_bed_found": 0.16,
-          "drive_min_per_call": 33.72,
+          "hp_wait_min": 119.41,
+          "hp_over_30_pct": 75.62,
+          "wrong_shelter_trips": 3.68,
+          "placed": 47.17,
+          "all_wait_min": 123.44,
+          "low_wait_min": 123.99,
+          "reached_pct": 31.68,
+          "no_bed_found": 0.0,
+          "drive_min_per_call": 33.76,
           "reports": 229.41,
           "hp_reports": 44.4
         },
         "shelterpulse": {
-          "hp_wait_min": 40.63,
-          "hp_over_30_pct": 38.93,
-          "wrong_shelter_trips": 4.81,
-          "placed": 101.14,
-          "all_wait_min": 70.08,
-          "low_wait_min": 77.36,
-          "reached_pct": 66.28,
-          "no_bed_found": 0.73,
-          "drive_min_per_call": 11.07,
+          "hp_wait_min": 37.3,
+          "hp_over_30_pct": 36.05,
+          "wrong_shelter_trips": 2.69,
+          "placed": 103.31,
+          "all_wait_min": 70.09,
+          "low_wait_min": 78.21,
+          "reached_pct": 66.79,
+          "no_bed_found": 0.0,
+          "drive_min_per_call": 10.94,
           "reports": 229.41,
           "hp_reports": 44.4
         }
       },
       "hp_wait_saved_min": {
         "shelterpulse vs own_area": {
-          "mean": 55.2,
+          "mean": 58.5,
           "ci95": [
-            50.1,
-            60.2
+            53.6,
+            63.4
           ]
         },
         "shelterpulse vs fcfs": {
-          "mean": 82.3,
+          "mean": 85.5,
           "ci95": [
-            77.2,
-            87.1
+            80.6,
+            90.1
           ]
         },
         "shelterpulse vs nearest": {
-          "mean": 78.9,
+          "mean": 82.1,
           "ci95": [
-            72.8,
-            84.7
+            76.0,
+            87.7
           ]
         },
         "shelterpulse_p10_only vs own_area": {
-          "mean": 50.0,
+          "mean": 58.3,
           "ci95": [
-            44.7,
-            55.2
+            53.5,
+            63.2
           ]
         },
         "shelterpulse_p10_only vs fcfs": {
-          "mean": 77.0,
+          "mean": 85.3,
           "ci95": [
-            71.8,
-            82.0
+            80.4,
+            89.9
           ]
         },
         "shelterpulse_p10_only vs nearest": {
-          "mean": 73.6,
+          "mean": 81.9,
           "ci95": [
-            67.2,
-            79.5
+            75.9,
+            87.4
           ]
         }
       },
       "wrong_trips_saved": {
         "shelterpulse vs own_area": {
-          "mean": -1.5,
+          "mean": 0.8,
           "ci95": [
-            -2.2,
-            -0.9
+            0.1,
+            1.4
           ]
         },
         "shelterpulse vs fcfs": {
-          "mean": -1.4,
+          "mean": 0.9,
           "ci95": [
-            -1.9,
-            -0.8
+            0.3,
+            1.5
           ]
         },
         "shelterpulse vs nearest": {
-          "mean": -1.3,
+          "mean": 1.0,
           "ci95": [
-            -1.9,
-            -0.8
+            0.3,
+            1.6
           ]
         },
         "shelterpulse_p10_only vs own_area": {
-          "mean": 0.6,
+          "mean": 0.8,
           "ci95": [
-            -0.0,
-            1.2
+            0.1,
+            1.5
           ]
         },
         "shelterpulse_p10_only vs fcfs": {
-          "mean": 0.8,
+          "mean": 1.0,
           "ci95": [
-            0.2,
-            1.3
+            0.4,
+            1.6
           ]
         },
         "shelterpulse_p10_only vs nearest": {
-          "mean": 0.8,
+          "mean": 1.0,
           "ci95": [
-            0.2,
-            1.4
+            0.4,
+            1.7
           ]
         }
       }

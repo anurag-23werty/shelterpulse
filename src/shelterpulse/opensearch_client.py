@@ -44,13 +44,21 @@ def index_shelters(shelters):
     return len(lines) // 2
 
 
+def has_likely_bed(s):
+    return (s.get("forecast", {}).get("p50") or 0) - s.get("pending_placements", 0) >= 1
+
+
 def shelters_near(lat, lon, all_shelters, radius_km=8, size=15):
+    """The nearest `size` shelters that probably have a bed. Full and silent shelters are dropped BEFORE the cut-off:
+    in crowded areas they can fill every slot and hide an empty shelter a little further away."""
+    all_shelters = [s for s in all_shelters if has_likely_bed(s)]
     if not OPENSEARCH_ENDPOINT:
         near = [s for s in all_shelters if s.get("lat") is not None and km((lat, lon), (s["lat"], s["lon"])) <= radius_km]
         return sorted(near, key=lambda s: km((lat, lon), (s["lat"], s["lon"])))[:size]
     q = {"size": size,
          "query": {"bool": {"filter": [{"geo_distance": {"distance": f"{radius_km}km",
-                                                          "location": {"lat": lat, "lon": lon}}}]}},
+                                                          "location": {"lat": lat, "lon": lon}}},
+                                       {"range": {"free_p50": {"gte": 1}}}]}},
          "sort": [{"_geo_distance": {"location": {"lat": lat, "lon": lon}, "order": "asc", "unit": "km"}}]}
     codes = [h["_source"]["shelter_code"] for h in _post(f"{INDEX}/_search", q)["hits"]["hits"]]
     by_code = {s["shelter_code"]: s for s in all_shelters}

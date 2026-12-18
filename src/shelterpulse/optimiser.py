@@ -17,8 +17,8 @@ def free_beds(shelter, level):
 def best_shelter(report, candidates, allowed):
     """candidates: shelters near the report; allowed(report, shelter) -> (bool, reason).
 
-    Nearest shelter that very likely has room (P10). Only if there is none, the nearest that probably has room (P50):
-    in the simulation, waiting in the cold for a near-certain bed cost more than the extra trips to a full shelter.
+    Nearest shelter that very likely has room (P10). Only if there is none, the nearest that probably has room (P50).
+    The fallback is a safety net for crowded nights: in the simulation it is rarely needed and changes little.
     """
     size = report.get("group_size", 1)
     reasons, unsure = [], []

@@ -16,6 +16,7 @@ import argparse
 import concurrent.futures as cf
 import csv
 import functools
+import itertools
 import json
 import math
 import pathlib
@@ -86,7 +87,7 @@ def run_night(seed, policy, n_teams, load=1.0):
         ref = scoring.score(r, wx, 30)
         r["hp"] = ref["critical"] or ref["score"] >= 70
         near = sorted((km((r["lat"], r["lon"]), (s["lat"], s["lon"])), s["shelter_code"]) for s in shelters)
-        r["near"] = [by_code[c] for d, c in near[:NEAR] if d <= RADIUS_KM]
+        r["in_range"] = [by_code[c] for d, c in near if d <= RADIUS_KM]
         r["area_team"] = min(on_duty, key=lambda t: drive_min(t, r))["team_id"]
     ours = policy in ("shelterpulse", *VARIANTS)
     if policy == ABLATION:
@@ -103,9 +104,15 @@ def run_night(seed, policy, n_teams, load=1.0):
     def p50_free(s):
         return 0 if s["known_full"] else s["forecast"]["p50"] - s["pending_placements"]
 
+    def near(r):
+        """As in production: the nearest shelters that, as far as this policy knows, have a bed."""
+        free_of = p50_free if ours else believed_free
+        return list(itertools.islice((s for s in r["in_range"] if free_of(s) >= 1), NEAR))
+
     def pick_shelter(r, tried=()):
+        options = near(r)
         for free_of in (believed_free, p50_free) if ours and policy != P10_ONLY else (believed_free,):
-            for s in r["near"]:
+            for s in options:
                 if s["shelter_code"] not in tried and eligible(r, s) and free_of(s) >= r["group_size"]:
                     return s
         return None
@@ -113,8 +120,8 @@ def run_night(seed, policy, n_teams, load=1.0):
     def candidates(r):
         """Shelters offered to the optimiser. Hiding P50 turns its fallback off."""
         if policy != P10_ONLY:
-            return r["near"]
-        return [{**s, "forecast": {**s["forecast"], "p50": s["forecast"]["p10"]}} for s in r["near"]]
+            return near(r)
+        return [{**s, "forecast": {**s["forecast"], "p50": s["forecast"]["p10"]}} for s in near(r)]
 
     def dispatch(team, r, s, now):
         """Play the whole trip forward; the team is busy until it ends."""
