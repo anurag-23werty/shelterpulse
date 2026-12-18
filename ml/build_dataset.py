@@ -1,24 +1,44 @@
-"""Build training table from data/history.csv + data/weather_daily.csv.  OWNER: M2"""
+"""data/history.csv + shelters.csv + weather_daily.csv -> data/train.csv.  OWNER: M2
+
+One row per shelter-night (gap = 0), plus copies with the latest 1-3 reports hidden (gap = 1..3). Missed reports are
+rare in the history but are exactly when a forecast matters, so the model gets to practise on them.
+"""
+import datetime as dt
+import pathlib
+import sys
 import pandas as pd
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
+from shelterpulse import features, weather  # noqa: E402
 
-h = pd.read_csv("data/history.csv", parse_dates=["date"]).dropna(subset=["night_occ"])
-s = pd.read_csv("data/shelters_geocoded.csv", dtype={"shelter_code": str})
-w = pd.read_csv("data/weather_daily.csv", parse_dates=["date"])
-h["shelter_code"] = h["shelter_code"].astype(str).str.zfill(3)
-s["shelter_code"] = s["shelter_code"].astype(str).str.zfill(3)
-wd = w.groupby("date", as_index=False)["min_app_temp"].mean()   # TODO: use nearest point per shelter
+MAX_GAP = 3
+DATA = pathlib.Path(__file__).resolve().parents[1] / "data"
 
-df = h.merge(s[["shelter_code", "purpose"]], on="shelter_code", how="left").merge(wd, on="date", how="left")
-df = df.sort_values(["shelter_code", "date"])
-g = df.groupby("shelter_code")["night_occ"]
-df["lag_1"] = g.shift(1)
-df["lag_7"] = g.shift(7)
-df["roll_mean_7"] = g.transform(lambda x: x.shift(1).rolling(7, min_periods=3).mean())
-df["roll_std_7"] = g.transform(lambda x: x.shift(1).rolling(7, min_periods=3).std())
-df["temp_delta"] = df["min_app_temp"] - df.groupby("shelter_code")["min_app_temp"].shift(1)
-df["dow"] = df["date"].dt.dayofweek
-df["occ_rate_lag_1"] = df["lag_1"] / df["capacity"].clip(lower=1)
-df = pd.get_dummies(df, columns=["purpose"], dtype=int)
-df = df.dropna(subset=["lag_1", "roll_mean_7", "min_app_temp"])
-df.to_csv("data/train.csv", index=False)
-print(df.shape, "->", "data/train.csv")
+
+def build(history, shelters, wx):
+    temps = {(r.point, r.date): r.min_app_temp for r in wx.itertuples()}
+    info = shelters.set_index("shelter_code")
+    rows = []
+    for code, g in history.groupby("shelter_code"):
+        s = info.loc[code]
+        point = weather.nearest_point(s.lat, s.lon) if pd.notna(s.lat) else "central"
+        occ = {d: int(n) for d, n in zip(g["date"], g["night_occ"])}
+        for date, actual in occ.items():
+            night = dt.date.fromisoformat(date)
+            prev = (night - dt.timedelta(days=1)).isoformat()
+            seen = None
+            for gap in range(MAX_GAP + 1):
+                cutoff = (night - dt.timedelta(days=gap)).isoformat()
+                f = features.build(s.capacity, s.purpose, {d: n for d, n in occ.items() if d < cutoff}, night,
+                                   temps.get((point, date)), temps.get((point, prev)))
+                if f and f["nights_since"] != seen:    # skip if hiding this night changed nothing
+                    seen = f["nights_since"]
+                    rows.append({"shelter_code": code, "date": date, "gap": gap, "night_occ": actual, **f})
+    return pd.DataFrame(rows)
+
+
+if __name__ == "__main__":
+    code = {"shelter_code": str}
+    df = build(pd.read_csv(DATA / "history.csv", dtype=code), pd.read_csv(DATA / "shelters.csv", dtype=code),
+               pd.read_csv(DATA / "weather_daily.csv"))
+    df.to_csv(DATA / "train.csv", index=False)
+    print(df.shape, "real rows:", (df.gap == 0).sum(), "shelters:", df.shelter_code.nunique(), "nights:", df.date.min(), "->", df.date.max())

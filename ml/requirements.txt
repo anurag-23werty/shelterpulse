@@ -1,4 +1,2 @@
 lightgbm
 pandas
-scikit-learn
-joblib

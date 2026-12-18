@@ -1,0 +1,58 @@
+{
+  "baseline": "tonight = last reported night",
+  "n_test": 1643,
+  "test_nights": [
+    "2026-12-11",
+    "2026-12-17"
+  ],
+  "shelters": 282,
+  "calibration": {
+    "fresh": 0.006,
+    "stale": 1.875
+  },
+  "all": {
+    "n": 1643,
+    "mae_model": 1.542,
+    "mae_baseline": 1.608,
+    "coverage": 0.795
+  },
+  "colder_nights": {
+    "n": 406,
+    "mae_model": 1.465,
+    "mae_baseline": 1.557,
+    "coverage": 0.709
+  },
+  "stale_reports": {
+    "n": 46,
+    "mae_model": 5.066,
+    "mae_baseline": 5.37,
+    "coverage": 0.478
+  },
+  "changed_nights": {
+    "n": 1018,
+    "mae_model": 2.306,
+    "mae_baseline": 2.595,
+    "coverage": 0.671
+  },
+  "mean_interval_width_beds": 4.75,
+  "latest_reports_hidden": {
+    "1_nights": {
+      "n": 1529,
+      "mae_model": 1.659,
+      "mae_baseline": 1.752,
+      "coverage": 0.916
+    },
+    "2_nights": {
+      "n": 1441,
+      "mae_model": 1.584,
+      "mae_baseline": 1.711,
+      "coverage": 0.911
+    },
+    "3_nights": {
+      "n": 1364,
+      "mae_model": 1.513,
+      "mae_baseline": 1.696,
+      "coverage": 0.907
+    }
+  }
+}
