@@ -36,11 +36,18 @@ Resources:
     Properties:
       UsernameAttributes: [email]
       AutoVerifiedAttributes: [email]
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: true
+      Schema:
+        - {Name: team, AttributeDataType: String, Mutable: true, StringAttributeConstraints: {MinLength: '1', MaxLength: '64'}}
   UserPoolClient:
     Type: AWS::Cognito::UserPoolClient
     Properties:
       UserPoolId: !Ref UserPool
       GenerateSecret: false
+      PreventUserExistenceErrors: ENABLED
+      ReadAttributes: [email, email_verified, 'custom:team']
+      WriteAttributes: [email]
       ExplicitAuthFlows: [ALLOW_USER_SRP_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
   OperatorGroup:
     Type: AWS::Cognito::UserPoolGroup
@@ -52,6 +59,15 @@ Resources:
     Properties:
       GroupName: ngo
       UserPoolId: !Ref UserPool
+  CoordinatorGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties: {GroupName: coordinator, UserPoolId: !Ref UserPool}
+  FieldTeamGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties: {GroupName: field_team, UserPoolId: !Ref UserPool}
+  NgoViewerGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties: {GroupName: ngo_viewer, UserPoolId: !Ref UserPool}
   HttpApi:
     Type: AWS::Serverless::HttpApi
     Properties:
@@ -102,6 +118,12 @@ Resources:
             Path: /recommend
             Method: POST
             Auth: {Authorizer: NONE}
+        OperatorAssignments:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /me/shelters
+            Method: GET
         OperatorShelter:
           Type: HttpApi
           Properties:

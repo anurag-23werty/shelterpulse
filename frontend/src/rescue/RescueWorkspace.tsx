@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
-import { fetchAuthSession, signIn } from "aws-amplify/auth";
+import { StaffGate, StaffSignOut } from "../auth/StaffGate";
+import { useStaff } from "../auth/staff";
 import { Activity, ArrowLeft, ClipboardList, House, LayoutDashboard, MapPin, Radio, ShieldCheck, Truck } from "lucide-react";
 import { backendConfigured, generatePlan, loadSnapshot, request, synthetic, type Snapshot } from "./api";
 import type { PlanItem, Report } from "./types";
@@ -104,64 +105,19 @@ function Shelters({ shelters }: { shelters: Snapshot["shelters"] }) {
   </section>;
 }
 
-type Access = "coordinator" | "field_team" | "ngo_viewer" | "signed-out";
-
-async function getAccess(): Promise<Access> {
-  const token = (await fetchAuthSession()).tokens?.idToken;
-  if (!token) return "signed-out";
-  const groups = token.payload["cognito:groups"];
-  if (Array.isArray(groups)) {
-    if (groups.includes("coordinator")) return "coordinator";
-    if (groups.includes("field_team")) return "field_team";
-    if (groups.includes("ngo_viewer")) return "ngo_viewer";
-  }
-  return "signed-out";
-}
-
 export default function RescueWorkspace({ exit }: { exit: () => void }) {
-  const [role, setRole] = useState<Access | null>(synthetic ? "coordinator" : null);
-  const [authMessage, setAuthMessage] = useState("");
-  const [signingIn, setSigningIn] = useState(false);
-  useEffect(() => {
-    if (synthetic || !backendConfigured) return;
-    let active = true;
-    getAccess().then(access => { if (active) setRole(access); })
-      .catch(() => { if (active) setRole("signed-out"); });
-    return () => { active = false; };
-  }, []);
-
-  if (!synthetic && !backendConfigured) return <main className="rescue-content">
-    <h1>Rescue operations</h1><p>The rescue API has not been configured for this site.</p>
-    <Button variant="outline" onClick={exit}>Back to shelter services</Button>
-  </main>;
-  if (role === null) return <p role="status">Checking access…</p>;
-  if (role === "signed-out") return <main className="rescue-content">
-    <h1>Rescue operations</h1>
-    <form className="rescue-panel" onSubmit={event => {
-      event.preventDefault();
-      const fields = new FormData(event.currentTarget);
-      setSigningIn(true);
-      setAuthMessage("");
-      void signIn({ username: String(fields.get("email")), password: String(fields.get("password")) })
-        .then(async result => {
-          if (!result.isSignedIn) { setAuthMessage("Complete account setup with your administrator before signing in."); return; }
-          const access = await getAccess();
-          if (access === "signed-out") setAuthMessage("This account has no rescue operations role.");
-          setRole(access);
-        }).catch(() => setAuthMessage("Sign-in failed. Check your credentials or contact your administrator."))
-        .finally(() => setSigningIn(false));
-    }}>
-      <label>Email<input name="email" type="email" autoComplete="username" required /></label>
-      <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>
-      <Button type="submit" disabled={signingIn}>Sign in</Button>
-      {authMessage && <p role="alert">{authMessage}</p>}
-    </form>
-    <Button variant="outline" onClick={exit}>Back to shelter services</Button>
-  </main>;
-  if (role !== "coordinator") return <div className="rescue-shell rescue-role-view"><main className="rescue-content">
-    <header className="rescue-header"><h1>{role === "field_team" ? "Field team" : "Simulation"}</h1><Button variant="outline" onClick={exit}>Shelter services</Button></header>
-    {role === "field_team" ? <FieldAssignments /> : <Simulation />}
-  </main></div>;
+  const { session } = useStaff();
+  const roles = session?.roles ?? [];
+  if (!synthetic && (!backendConfigured || !roles.includes("coordinator"))) {
+    return <div className="rescue-shell rescue-role-view"><div className="rescue-content">
+      <header className="rescue-header"><h1>Rescue operations</h1><Button variant="outline" onClick={exit}>Shelter services</Button></header>
+      {!backendConfigured ? <p>The rescue API has not been configured for this deployment.</p> :
+        <StaffGate roles={["coordinator", "field_team", "ngo"]}>
+          {roles.includes("field_team") ? <FieldAssignments /> : <Simulation />}
+          <StaffSignOut />
+        </StaffGate>}
+    </div></div>;
+  }
   return <CoordinatorWorkspace exit={exit} />;
 }
 
@@ -202,7 +158,7 @@ function CoordinatorWorkspace({ exit }: { exit: () => void }) {
     </aside>
     <main className="rescue-content">
       <header className="rescue-header"><div><h1>{page}</h1><p>Night response · Delhi</p></div>
-        <div className="rescue-header-meta"><span>{synthetic ? "Training workspace" : "Coordinator workspace"}</span><Button variant="outline" onClick={() => refresh(value => value + 1)}>Refresh data</Button></div>
+        <div className="rescue-header-meta"><span>{synthetic ? "Training workspace" : "Coordinator workspace"}</span><Button variant="outline" onClick={() => refresh(value => value + 1)}>Refresh data</Button>{!synthetic && <StaffSignOut />}</div>
       </header>
       {synthetic && <Notice tone="warning" className="rescue-notice">Synthetic case and shelter records. Use this workspace for training and review.</Notice>}
       {error ? <Notice tone="critical" className="rescue-notice" role="alert">{error}</Notice> : !snapshot && <p role="status">Loading rescue dataâ€¦</p>}

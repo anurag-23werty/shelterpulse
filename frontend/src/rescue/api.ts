@@ -1,4 +1,4 @@
-import { fetchAuthSession } from "aws-amplify/auth";
+import { staffToken } from "../auth/staff";
 import type { PlanItem, Report, Shelter } from "./types";
 
 export const synthetic = import.meta.env.VITE_USE_MOCK === "true";
@@ -6,8 +6,7 @@ export const backendConfigured = Boolean(import.meta.env.VITE_RESCUE_API_URL);
 
 export async function request<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
   if (!backendConfigured) throw new Error("Configure the rescue API to load operational data.");
-  const token = (await fetchAuthSession()).tokens?.idToken?.toString();
-  if (!token) throw new Error("Sign in to access the rescue workspace.");
+  const token = await staffToken();
   const response = await fetch(import.meta.env.VITE_RESCUE_API_URL.replace(/\/$/, "") + path, {
     method: body === undefined ? "GET" : "POST",
     headers: { Authorization: `Bearer ${token}`, ...(body === undefined ? {} : { "Content-Type": "application/json" }) },

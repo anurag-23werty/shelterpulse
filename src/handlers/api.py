@@ -4,6 +4,10 @@ Routes are listed in docs/CONTRACTS.md.
 import datetime as dt
 import json
 import uuid
+from botocore.exceptions import ClientError
+
+from staff_identity import principal
+
 from shelterpulse import authz, optimiser, scoring, weather
 from shelterpulse.ddb import scan_all, table, to_ddb, from_ddb
 from shelterpulse.opensearch_client import shelters_near
@@ -117,6 +121,8 @@ def confirm_dispatch(user, body):
 
 
 def my_assignments(user):
+    if user["role"] != "field_team" or not user["team"]:
+        return resp(403, {"error": "Assigned field-team access required"})
     items = from_ddb(table("assignments").query(IndexName="by_team", KeyConditionExpression="team_id = :t",
                                                 ExpressionAttributeValues={":t": user["team"]})["Items"])
     visible = []
@@ -129,18 +135,36 @@ def my_assignments(user):
 
 
 def update_assignment(user, assignment_id, body):
+    if user["role"] != "field_team" or not user["team"]:
+        return resp(403, {"error": "Assigned field-team access required"})
     a = from_ddb(table("assignments").get_item(Key={"assignment_id": assignment_id}).get("Item"))
     if not a:
         return resp(404, {"error": "not found"})
     rep = {"report_id": a["report_id"], "assigned_team": a["team_id"]}
-    if not authz.can_view_report(user, rep):
+    if a["team_id"] != user["team"] or not authz.can_view_report(user, rep):
         audit(user, "update_denied", assignment_id)
         return resp(403, {"error": "not your assignment (Cedar)"})
-    status = body["status"]
-    table("assignments").update_item(Key={"assignment_id": assignment_id},
-                                     UpdateExpression="SET #s=:s, timeline=list_append(timeline, :e)",
-                                     ExpressionAttributeNames={"#s": "status"},
-                                     ExpressionAttributeValues=to_ddb({":s": status, ":e": [{"status": status, "at": now().isoformat()}]}))
+    status = body.get("status")
+    if status not in ("accepted", "on_site", "placed", "not_found"):
+        return resp(400, {"error": "Invalid assignment status"})
+    transitions = {"assigned": {"accepted"}, "accepted": {"on_site", "not_found"}, "on_site": {"placed", "not_found"}}
+    if status not in transitions.get(a["status"], set()):
+        return resp(409, {"error": "Invalid assignment status transition"})
+    try:
+        table("assignments").update_item(
+            Key={"assignment_id": assignment_id},
+            UpdateExpression="SET #s=:s, timeline=list_append(timeline, :e)",
+            ConditionExpression="#s=:previous AND team_id=:team",
+            ExpressionAttributeNames={"#s": "status"},
+            ExpressionAttributeValues=to_ddb({
+                ":s": status, ":previous": a["status"], ":team": user["team"],
+                ":e": [{"status": status, "at": now().isoformat()}],
+            }),
+        )
+    except ClientError as exc:
+        if exc.response["Error"]["Code"] == "ConditionalCheckFailedException":
+            return resp(409, {"error": "Assignment changed; refresh and retry"})
+        raise
     if status in ("placed", "not_found"):
         table("reports").update_item(Key={"report_id": a["report_id"]}, UpdateExpression="SET #s=:s",
                                      ExpressionAttributeNames={"#s": "status"}, ExpressionAttributeValues={":s": status})
@@ -174,8 +198,12 @@ def sim_compare(user):
 
 
 def handler(event, context):
-    claims = event.get("requestContext", {}).get("authorizer", {}).get("jwt", {}).get("claims", {})
-    user = authz.user_from_claims(claims)
+    claims, groups = principal(event)
+    if not claims:
+        return resp(401, {"error": "Authentication required"})
+    user = authz.user_from_claims(claims, groups)
+    if not user["role"]:
+        return resp(403, {"error": "Rescue access required"})
     method = event.get("requestContext", {}).get("http", {}).get("method", "GET")
     path = event.get("rawPath", "/")
     body = json.loads(event.get("body") or "{}")

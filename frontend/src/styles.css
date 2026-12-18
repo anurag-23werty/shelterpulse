@@ -133,3 +133,16 @@ legend { font-weight: 700; }
   .metrics > div { padding: 10px; }
   .metrics span { font-size: 12px; }
 }
+
+.top nav .staff-nav { border-color: #7e9dbc; padding-inline: 12px; }
+.top nav .staff-nav[aria-current="page"] { background: #dfebfa; color: #101d2e; }
+.staff-auth { margin-block: clamp(24px, 7vh, 68px); }
+.staff-auth-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: #e7eff9; color: #21558a; margin-bottom: 14px; }
+.staff-auth fieldset { margin: 0 0 14px; }
+.staff-auth .ui-notice { margin: 14px 0; border-radius: 8px; }
+.staff-auth form .ui-button, .staff-workspaces .ui-button { width: 100%; }
+.staff-workspaces { display: grid; gap: 8px; }
+@media (max-width: 540px) {
+  .top nav { flex-wrap: wrap; }
+  .top nav button { flex: 1 0 30%; }
+}

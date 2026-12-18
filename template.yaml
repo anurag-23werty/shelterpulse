@@ -3,6 +3,12 @@ Transform: AWS::Serverless-2016-10-31
 Description: ShelterPulse - cold-wave rescue triage
 
 Parameters:
+  SharedUserPoolId:
+    Type: String
+    Default: ''
+  SharedUserPoolClientId:
+    Type: String
+    Default: ''
   DusibReportUrl:
     Type: String
     Default: https://www.delhishelterboard.in/occupancy-report/
@@ -15,6 +21,11 @@ Parameters:
   OpenSearchEndpoint:
     Type: String
     Default: ""
+
+Conditions:
+  UseSharedStaffPool: !And
+    - !Not [!Equals [!Ref SharedUserPoolId, '']]
+    - !Not [!Equals [!Ref SharedUserPoolClientId, '']]
 
 Globals:
   Function:
@@ -168,6 +179,8 @@ Resources:
       UserPoolName: shelterpulse-users
       UsernameAttributes: [email]
       AutoVerifiedAttributes: [email]
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: true
       Schema:
         - {Name: team, AttributeDataType: String, Mutable: true}
 
@@ -176,6 +189,9 @@ Resources:
     Properties:
       UserPoolId: !Ref UserPool
       GenerateSecret: false
+      PreventUserExistenceErrors: ENABLED
+      ReadAttributes: [email, email_verified, 'custom:team']
+      WriteAttributes: [email]
       ExplicitAuthFlows: [ALLOW_USER_SRP_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
 
   CoordinatorGroup:
@@ -202,8 +218,10 @@ Resources:
           CognitoJwt:
             IdentitySource: $request.header.Authorization
             JwtConfiguration:
-              issuer: !Sub https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}
-              audience: [!Ref UserPoolClient]
+              issuer: !Sub
+                - https://cognito-idp.${AWS::Region}.amazonaws.com/${StaffPool}
+                - StaffPool: !If [UseSharedStaffPool, !Ref SharedUserPoolId, !Ref UserPool]
+              audience: [!If [UseSharedStaffPool, !Ref SharedUserPoolClientId, !Ref UserPoolClient]]
 
   ApiFn:
     Type: AWS::Serverless::Function
@@ -234,8 +252,8 @@ Outputs:
   ApiUrl:
     Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com
   UserPoolId:
-    Value: !Ref UserPool
+    Value: !If [UseSharedStaffPool, !Ref SharedUserPoolId, !Ref UserPool]
   UserPoolClientId:
-    Value: !Ref UserPoolClient
+    Value: !If [UseSharedStaffPool, !Ref SharedUserPoolClientId, !Ref UserPoolClient]
   RawBucketName:
     Value: !Ref RawBucket
