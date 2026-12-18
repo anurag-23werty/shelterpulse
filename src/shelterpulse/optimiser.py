@@ -10,22 +10,39 @@ def loc(x):
     return (x["lat"], x["lon"])
 
 
+def free_beds(shelter, level):
+    return (shelter.get("forecast", {}).get(level) or 0) - shelter.get("pending_placements", 0)
+
+
 def best_shelter(report, candidates, allowed):
-    """candidates: shelters near the report; allowed(report, shelter) -> (bool, reason)."""
-    reasons, ok = [], []
+    """candidates: shelters near the report; allowed(report, shelter) -> (bool, reason).
+
+    Nearest shelter that very likely has room (P10). Only if there is none, the nearest that probably has room (P50):
+    in the simulation, waiting in the cold for a near-certain bed cost more than the extra trips to a full shelter.
+    """
+    size = report.get("group_size", 1)
+    reasons, unsure = [], []
+
+    def nearest(shelters):
+        ok = []
+        for s in shelters:
+            good, why = allowed(report, s)
+            if good:
+                ok.append(s)
+            else:
+                reasons.append(f"Shelter {s['shelter_code']} skipped: {why}")
+        return min(ok, key=lambda s: travel_min(loc(report), loc(s)), default=None)
+
+    best = nearest([s for s in candidates if free_beds(s, "p10") >= size])
+    if best is None:
+        unsure = [s for s in candidates if free_beds(s, "p10") < size <= free_beds(s, "p50")]
+        best = nearest(unsure)
+        if best is not None:
+            return best, [f"Shelter {best['shelter_code']}: bed likely, not certain - call ahead"] + reasons
     for s in candidates:
-        free = s.get("forecast", {}).get("p10", 0) - s.get("pending_placements", 0)
-        if free < report.get("group_size", 1):
-            reasons.append(f"Shelter {s['shelter_code']} skipped: P10 free beds {free}")
-            continue
-        good, why = allowed(report, s)
-        if not good:
-            reasons.append(f"Shelter {s['shelter_code']} skipped: {why}")
-            continue
-        ok.append(s)
-    if not ok:
-        return None, reasons
-    best = min(ok, key=lambda s: travel_min(loc(report), loc(s)))
+        if free_beds(s, "p10") < size and s not in unsure:
+            level = "P10" if best is not None else "P50"
+            reasons.append(f"Shelter {s['shelter_code']} skipped: {level} free beds {free_beds(s, level.lower())}")
     return best, reasons
 
 
