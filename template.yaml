@@ -9,6 +9,11 @@ Parameters:
   UseSageMaker:
     Type: String
     Default: "false"
+  DusibReplay:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Read replay/demo_snapshot.html from the raw bucket instead of the live DUSIB site
   SageMakerEndpoint:
     Type: String
     Default: ""
@@ -33,6 +38,7 @@ Globals:
         ASSIGNMENTS_TABLE: !Ref Assignments
         AUDIT_TABLE: !Ref AuditLog
         DUSIB_REPORT_URL: !Ref DusibReportUrl
+        DUSIB_REPLAY: !Ref DusibReplay
         USE_SAGEMAKER: !Ref UseSageMaker
         SAGEMAKER_ENDPOINT: !Ref SageMakerEndpoint
         OPENSEARCH_ENDPOINT: !Ref OpenSearchEndpoint
@@ -119,6 +125,8 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       Handler: handlers.ingest_dusib.handler
+      Timeout: 180          # the DUSIB site alone may take 45 s
+      MemorySize: 1024
       Policies:
         - DynamoDBCrudPolicy: {TableName: !Ref Shelters}
         - DynamoDBCrudPolicy: {TableName: !Ref Snapshots}
@@ -132,6 +140,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       Handler: handlers.ingest_weather.handler
+      Timeout: 240          # 11 places, up to 20 s each
       Policies:
         - DynamoDBCrudPolicy: {TableName: !Ref Weather}
       Events:
@@ -223,12 +232,13 @@ Resources:
               Action: [es:ESHttpGet, es:ESHttpPost]
               Resource: "*"
       Events:
-        Proxy:
+        # Not ANY: that would also catch the browser's OPTIONS preflight, which carries no login and would get a 401.
+        Get:
           Type: HttpApi
-          Properties:
-            ApiId: !Ref HttpApi
-            Path: "/{proxy+}"
-            Method: ANY
+          Properties: {ApiId: !Ref HttpApi, Path: "/{proxy+}", Method: GET}
+        Post:
+          Type: HttpApi
+          Properties: {ApiId: !Ref HttpApi, Path: "/{proxy+}", Method: POST}
 
 Outputs:
   ApiUrl:

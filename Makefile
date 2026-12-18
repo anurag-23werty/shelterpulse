@@ -4,7 +4,7 @@ test:
 	pytest -q
 
 build:
-	sam build --use-container
+	sam build     # needs Python 3.12 on PATH; without it: sam build --use-container (Docker)
 
 deploy:
 	sam deploy
