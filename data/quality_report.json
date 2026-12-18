@@ -1,0 +1,91 @@
+{
+  "run_at": "2026-12-18T15:20:44+00:00",
+  "source_fetched_at": "2026-12-18T15:15:25+00:00",
+  "source_sha256": "b579496c03696222124b5668a4bb18fb159e9fc4bda8e25c46a5f0c72657f544",
+  "published": true,
+  "rows": {
+    "shelters": 383,
+    "active_shelters": 293,
+    "history": 6092,
+    "rescue_daily": 750,
+    "quarantined": 1
+  },
+  "checks": [
+    {
+      "check": "shelter list is complete",
+      "result": "pass",
+      "detail": "383 shelters, 383 last run"
+    },
+    {
+      "check": "shelter codes are unique",
+      "result": "pass",
+      "detail": "383 rows"
+    },
+    {
+      "check": "detail pages available",
+      "result": "pass",
+      "detail": "0 of 383 could not be refreshed"
+    },
+    {
+      "check": "30-day chart dates line up with the 7-day report",
+      "result": "pass",
+      "detail": "1738 of 1738 figures equal"
+    },
+    {
+      "check": "history never shrinks",
+      "result": "pass",
+      "detail": "6092 -> 6092 nights, 0 revised"
+    },
+    {
+      "check": "few rows quarantined",
+      "result": "pass",
+      "detail": "1 rows"
+    },
+    {
+      "check": "rescue archive parsed",
+      "result": "pass",
+      "detail": "750 nights in 6 winters"
+    },
+    {
+      "check": "weather covers every district",
+      "result": "pass",
+      "detail": "506 district-nights"
+    },
+    {
+      "check": "report is fresh",
+      "result": "pass",
+      "detail": "last night reported: 2026-12-17, page fetched 2026-12-18"
+    },
+    {
+      "check": "most active shelters reported last night",
+      "result": "pass",
+      "detail": "284 of 293"
+    },
+    {
+      "check": "active shelters have coordinates",
+      "result": "pass",
+      "detail": "293 of 293; 0 lookups failed"
+    },
+    {
+      "check": "history has no missing nights",
+      "result": "pass",
+      "detail": "2026-11-18 to 2026-12-17, 0 missing"
+    },
+    {
+      "check": "rescue teams can be located",
+      "result": "pass",
+      "detail": "14 of 15"
+    },
+    {
+      "check": "every listed cluster still has shelters",
+      "result": "warn",
+      "detail": "no active shelters this winter in clusters [2]"
+    },
+    {
+      "check": "no phone numbers or emails in any output",
+      "result": "pass",
+      "detail": "8 files scanned"
+    }
+  ],
+  "fetch_problems": []
+}
