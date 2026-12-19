@@ -1,4 +1,6 @@
 """Public Delhi shelter search: never promise a bed we do not expect, never publish internal fields."""
+import base64
+import gzip
 import json
 from datetime import datetime, timezone
 
@@ -68,3 +70,12 @@ def test_public_route_needs_no_login_and_hides_internal_fields(monkeypatch):
     body = json.loads(r["body"])
     assert r["statusCode"] == 200 and set(body["shelters"][0]) == {
         "code", "name", "type", "purpose", "lat", "lon", "approximate", "capacity", "bedsLikely", "bedsExpected", "reportedAt", "old"}
+
+
+def test_reply_is_compressed_only_when_the_browser_accepts_it(monkeypatch):
+    monkeypatch.setattr(refuar_api, "all_night_shelters", lambda: [shelter("a")])
+    event = {"rawPath": "/night-shelters", "queryStringParameters": {"lat": "28.6", "lon": "77.2"}, "requestContext": {"http": {"method": "GET"}}}
+    plain = refuar_api.handler(event, None)
+    packed = refuar_api.handler({**event, "headers": {"accept-encoding": "gzip, br"}}, None)
+    assert packed["isBase64Encoded"] and packed["headers"]["Content-Encoding"] == "gzip"
+    assert json.loads(gzip.decompress(base64.b64decode(packed["body"]))) == json.loads(plain["body"])

@@ -19,12 +19,15 @@ export default function FindShelter() {
   const [placeNote, setPlaceNote] = useState("");
   const [result, setResult] = useState<NightSearch | null>(null);
   const [error, setError] = useState(false);
+  const [answered, setAnswered] = useState("");   // the search the current result belongs to
+  const search = [people, who, place.lat, place.lon].join();
   const [selected, setSelected] = useState("");
 
   useEffect(() => {
     let current = true;
+    setError(false);
     const load = () => findNightShelters({ people, who, lat: place.lat, lon: place.lon })
-      .then(r => { if (current) { setResult(r); setError(false); } })
+      .then(r => { if (current) { setResult(r); setAnswered(search); setError(false); } })
       .catch(() => { if (current) setError(true); });
     const wait = setTimeout(() => void load(), 250);
     const timer = setInterval(() => void load(), 5 * 60000);
@@ -43,7 +46,9 @@ export default function FindShelter() {
   const choose = useCallback((code: string) => setSelected(code), []);
   const byCode = new Map(result?.shelters.map(s => [s.code, s]));
   const chosen = byCode.get(selected);
-  const matches = result?.matches ?? [];
+  const fresh = answered === search;
+  const searching = !fresh && !error;
+  const matches = fresh ? result?.matches ?? [] : [];
 
   return <main className="grid">
     <section className="panel">
@@ -56,11 +61,11 @@ export default function FindShelter() {
       <label>Who needs shelter?<select value={who} onChange={e => setWho(e.target.value as Who)}>{groups.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
       <p className="search-from" role="status">{placeNote || (place.mine ? "Searching from your location." : "Searching from central Delhi.")}</p>
       {who === "children" && <Notice tone="warning">For a child alone, call Childline on <a href="tel:1098">1098</a> first. It is free, day and night.</Notice>}
-      {error && <Notice tone="warning" role="alert">We could not {result ? "refresh the shelter list. The one below may be out of date." : "load the shelter list. Please try again in a minute."} In an emergency call <a href="tel:112">112</a>.</Notice>}
-      <h2>Nearest shelters {result && <span className="count">{matches.length}</span>}</h2>
-      {!result && !error && <p role="status">Loading shelters…</p>}
+      {error && <Notice tone="warning" role="alert">We could not {fresh ? "refresh the shelter list. The one below may be out of date." : "load the shelter list. Please try again in a minute."} In an emergency call <a href="tel:112">112</a>.</Notice>}
+      <h2>Nearest shelters {fresh && <span className="count">{matches.length}</span>}</h2>
+      {searching && <p role="status">Searching…</p>}
       {result?.night && <p className="forecast-for">Bed forecast for the night of {new Date(result.night + "T00:00:00Z").toLocaleDateString("en-IN", { timeZone: "UTC", day: "numeric", month: "long" })}{result.updatedAt && `, updated ${time(result.updatedAt)}`}.</p>}
-      {result && matches.length === 0 && <p className="empty">{who === "children" ? "We cannot confirm a free bed in a children's shelter. Call 1098 for help." : "No suitable shelter with enough expected beds. Try a smaller group, or call 112 in an emergency."}</p>}
+      {fresh && matches.length === 0 && <p className="empty">{who === "children" ? "We cannot confirm a free bed in a children's shelter. Call 1098 for help." : "No suitable shelter with enough expected beds. Try a smaller group, or call 112 in an emergency."}</p>}
       {matches.map(m => {
         const s = byCode.get(m.code);
         return s && <div key={s.code}><button type="button" aria-pressed={selected === s.code} className={`card ${selected === s.code ? "chosen" : ""}`} onClick={() => choose(s.code)}>

@@ -1,4 +1,6 @@
 """REFUAR HTTP API. JWT verification is performed by API Gateway for private routes."""
+import base64
+import gzip
 import json
 import logging
 import os
@@ -19,6 +21,15 @@ log.setLevel(logging.INFO)
 
 def response(code, body):
     return {"statusCode": code, "headers": {"Content-Type": "application/json"}, "body": json.dumps(body, default=str)}
+
+
+def compressed(event, result):
+    """The shelter list is about 90 KB and phones may be on slow networks. API Gateway does not compress for us."""
+    accepts = next((v for k, v in (event.get("headers") or {}).items() if k.lower() == "accept-encoding"), "")
+    if "gzip" not in accepts:
+        return result
+    return {**result, "headers": {**result["headers"], "Content-Encoding": "gzip", "Vary": "Accept-Encoding"},
+            "body": base64.b64encode(gzip.compress(result["body"].encode(), 6)).decode(), "isBase64Encoded": True}
 
 
 def normal(value):
@@ -159,7 +170,7 @@ def handler(event, context):
             return response(200, public_shelter(s)) if s else response(404, {"error": "Shelter not found"})
         if method == "GET" and path == "/night-shelters":
             wanted = night_shelters.parse(event.get("queryStringParameters"))
-            return response(200, night_shelters.search(all_night_shelters(), *wanted))
+            return compressed(event, response(200, night_shelters.search(all_night_shelters(), *wanted)))
         if method == "POST" and path == "/recommend":
             validate_request(body)
             return response(200, {"recommendations": recommend(all_shelters(), body)})
