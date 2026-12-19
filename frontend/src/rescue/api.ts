@@ -1,5 +1,5 @@
 import { staffToken } from "../auth/staff";
-import type { PlanItem, Report, Shelter } from "./types";
+import type { PlanItem, Report, Shelter, Team } from "./types";
 
 export const synthetic = import.meta.env.VITE_USE_MOCK === "true";
 export const backendConfigured = Boolean(import.meta.env.VITE_RESCUE_API_URL);
@@ -23,19 +23,20 @@ export async function request<T>(path: string, body?: unknown, signal?: AbortSig
 export interface Snapshot {
   reports: Report[];
   shelters: Shelter[];
-  readiness: { availableTeams: number } | null;
+  teams: Team[] | null; // null: could not be loaded, the queue still works without it
 }
 
 export async function loadSnapshot(signal: AbortSignal): Promise<Snapshot> {
   if (synthetic) {
     const { reports, shelters, teams } = await import("./fixtures");
-    return { reports, shelters, readiness: { availableTeams: teams.filter(team => team.status === "free").length } };
+    return { reports, shelters, teams };
   }
-  const [reports, shelters] = await Promise.all([
+  const [reports, shelters, teams] = await Promise.all([
     request<Report[]>("/queue", undefined, signal),
     request<Shelter[]>("/shelters", undefined, signal),
+    request<Team[]>("/teams", undefined, signal).catch(() => null),
   ]);
-  return { reports, shelters, readiness: null };
+  return { reports, shelters, teams };
 }
 
 export async function generatePlan(): Promise<PlanItem[]> {

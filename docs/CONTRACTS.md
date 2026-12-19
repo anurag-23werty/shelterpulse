@@ -62,6 +62,9 @@ No names, photos or phone numbers: `POST /reports` keeps only the fields above a
 ## Team (DynamoDB `Teams`)
 `{"team_id": "team_3", "lat": 28.63, "lon": 77.22, "status": "free", "seats": 4}`
 
+`GET /teams` (coordinators only) lists every team. `job` is null unless the team is on one:
+`{"team_id": "team_3", "status": "busy", "seats": 4, "job": {"report_id": "r_9f2c", "status": "accepted", "since": "2026-12-19T15:10:00+00:00", "shelter": "Jhandewalan Road", "people": 2}}`
+
 ## Plan item (`POST /dispatch/plan` response)
 ```json
 {"team": "team_3", "report": "r_9f2c", "shelter": "013", "eta_min": 9,

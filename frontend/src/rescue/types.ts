@@ -12,5 +12,8 @@ export type Report = {
   breakdown: Record<string, number>; explanation?: string; status: string;
 };
 export type PlanItem = { team: string | null; report: string; shelter: string | null; eta_min: number | null; reasons: string[] };
-export type Team = { team_id: string; lat: number; lon: number; status: string };
+export type Team = {
+  team_id: string; status: string; seats: number | null;
+  job: { report_id: string; status: "assigned" | "accepted" | "on_site"; since: string; shelter: string; people: number } | null;
+};
 

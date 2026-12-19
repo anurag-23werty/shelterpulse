@@ -124,6 +124,26 @@ def confirm_dispatch(user, body):
     return resp(201, created)
 
 
+def get_teams(user):
+    """Every team, with the job it is on. Coordinators only."""
+    if user["role"] != "coordinator":
+        return resp(403, {"error": "coordinators only"})
+    out = []
+    for team in sorted(scan_all("teams"), key=lambda t: t["team_id"]):
+        row = {"team_id": team["team_id"], "status": team["status"], "seats": team.get("seats"), "job": None}
+        if team["status"] != "free":
+            rows = from_ddb(table("assignments").query(IndexName="by_team", KeyConditionExpression="team_id = :t",
+                                                       ExpressionAttributeValues={":t": team["team_id"]})["Items"])
+            active = [a for a in rows if a["status"] in ("assigned", "accepted", "on_site")]
+            if active:
+                a = max(active, key=lambda a: a["timeline"][-1]["at"])
+                shelter = from_ddb(table("shelters").get_item(Key={"shelter_code": a["shelter_code"]}).get("Item") or {})
+                row["job"] = {"report_id": a["report_id"], "status": a["status"], "since": a["timeline"][-1]["at"],
+                              "shelter": shelter.get("name") or a["shelter_code"], "people": a.get("beds", 1)}
+        out.append(row)
+    return resp(200, out)
+
+
 def my_assignments(user):
     if user["role"] != "field_team" or not user["team"]:
         return resp(403, {"error": "Assigned field-team access required"})
@@ -220,6 +240,8 @@ def handler(event, context):
             return plan_dispatch(user)
         if method == "POST" and path == "/dispatch/confirm":
             return confirm_dispatch(user, body)
+        if method == "GET" and path == "/teams":
+            return get_teams(user)
         if method == "GET" and path == "/my/assignments":
             return my_assignments(user)
         if method == "POST" and path.startswith("/assignments/") and path.endswith("/status"):

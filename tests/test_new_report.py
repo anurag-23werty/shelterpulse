@@ -62,6 +62,29 @@ def test_call_goes_from_form_to_rescue(tables, last):
     assert held(tables) == 0
 
 
+def test_teams_page_follows_the_job(tables):
+    def team():
+        code, rows = call("GET", "/teams")
+        assert code == 200 and len(rows) == 1
+        return rows[0]
+    assert team()["status"] == "free" and team()["job"] is None
+    saved = call("POST", "/reports", CALL)[1]
+    job = call("POST", "/dispatch/confirm", {"plan": call("POST", "/dispatch/plan", {})[1]["plan"]})[1][0]
+    for status in ("assigned", "accepted", "on_site"):
+        if status != "assigned":
+            call("POST", f"/assignments/{job['assignment_id']}/status", {"status": status}, "field_team", "team_1")
+        now = team()
+        assert now["status"] == "busy" and now["job"]["status"] == status
+        assert (now["job"]["report_id"], now["job"]["shelter"], now["job"]["people"]) == (saved["report_id"], "Near", 2)
+    call("POST", f"/assignments/{job['assignment_id']}/status", {"status": "placed"}, "field_team", "team_1")
+    assert team()["status"] == "free" and team()["job"] is None
+
+
+@pytest.mark.parametrize("group", ["field_team", "ngo", "ngo_viewer"])
+def test_only_coordinators_can_see_teams(tables, group):
+    assert call("GET", "/teams", None, group, "team_1")[0] == 403
+
+
 def test_only_coordinators_can_add_calls(tables):
     assert call("POST", "/reports", CALL, "field_team", "team_1")[0] == 403
 

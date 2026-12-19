@@ -3,7 +3,7 @@ import { StaffGate, StaffSignOut } from "../auth/StaffGate";
 import { useStaff } from "../auth/staff";
 import { Activity, ArrowLeft, ClipboardList, House, LayoutDashboard, MapPin, Plus, Radio, ShieldCheck, Truck } from "lucide-react";
 import { backendConfigured, generatePlan, loadSnapshot, request, synthetic, type Snapshot } from "./api";
-import { STALE_HOURS, type PlanItem, type Report } from "./types";
+import { STALE_HOURS, type PlanItem, type Report, type Team } from "./types";
 import { useWorkspace, type RescuePage } from "./workspace";
 import { AuditLog, FieldAssignments, Simulation } from "./SupportingViews";
 import { BrandMark } from "../components/BrandMark";
@@ -107,6 +107,24 @@ function Shelters({ shelters }: { shelters: Snapshot["shelters"] }) {
   </section>;
 }
 
+const jobSteps = { assigned: "Waiting for the team to accept", accepted: "On the way to the pickup", on_site: "With the group" };
+
+function FieldTeams({ teams }: { teams: Team[] | null }) {
+  if (!teams) return <Notice tone="critical" className="rescue-notice" role="alert">Field teams could not be loaded. Select Refresh data to try again.</Notice>;
+  if (!teams.length) return <section className="rescue-panel"><p className="rescue-empty">No field teams are set up.</p></section>;
+  return <section className="rescue-panel"><h2>{teams.filter(team => team.status === "free").length} of {teams.length} teams free</h2>
+    <div className="rescue-scroll"><table>
+      <thead><tr><th>Team</th><th>Status</th><th>Current job</th><th>Case</th><th>People</th><th>Going to</th><th>Last update</th></tr></thead>
+      <tbody>{teams.map(({ team_id, status, job }) => <tr key={team_id}>
+        <td>{team_id.replace(/^team_/, "Team ")}</td>
+        <td><Badge tone={status === "free" ? "success" : "warning"}>{status === "free" ? "Free" : "Busy"}</Badge></td>
+        <td>{job ? jobSteps[job.status] : "—"}</td><td>{job?.report_id ?? "—"}</td><td>{job?.people ?? "—"}</td><td>{job?.shelter ?? "—"}</td>
+        <td>{job ? `${wait(job.since)} min ago` : "—"}</td>
+      </tr>)}</tbody>
+    </table></div>
+  </section>;
+}
+
 export default function RescueWorkspace({ exit }: { exit: () => void }) {
   const { session } = useStaff();
   const roles = session?.roles ?? [];
@@ -133,7 +151,7 @@ function CoordinatorWorkspace({ exit }: { exit: () => void }) {
   useEffect(() => {
     const controller = new AbortController();
     setError("");
-    if (!["Overview", "Rescue queue", "Dispatch", "Shelters"].includes(page)) return () => controller.abort();
+    if (!["Overview", "Rescue queue", "Dispatch", "Shelters", "Field teams"].includes(page)) return () => controller.abort();
     loadSnapshot(controller.signal).then(data => {
       if (!controller.signal.aborted) setSnapshot(data);
     }).catch((failure: Error) => {
@@ -150,7 +168,7 @@ function CoordinatorWorkspace({ exit }: { exit: () => void }) {
   const stats = [
     ["Critical cases", snapshot ? reports.filter(report => report.critical).length : "—", Activity],
     ["Pending reports", snapshot ? reports.filter(report => report.status === "open").length : "—", ClipboardList],
-    ["Available teams", snapshot?.readiness?.availableTeams ?? "—", Truck],
+    ["Available teams", snapshot?.teams?.filter(team => team.status === "free").length ?? "—", Truck],
     ["Shelters with forecast space", shelters?.filter(s => s.stale_hours <= STALE_HOURS && (s.forecast?.p10 ?? 0) > 0).length ?? "—", House],
   ] as const;
   function go(next: RescuePage) { setSaved(""); navigate(next); }
@@ -181,7 +199,7 @@ function CoordinatorWorkspace({ exit }: { exit: () => void }) {
       </section>}
       {page === "Dispatch" && <Dispatch shelters={shelters ?? []} onConfirmed={() => refresh(value => value + 1)} />}
       {page === "Shelters" && <Shelters shelters={shelters ?? []} />}
-      {page === "Field teams" && <section className="rescue-panel"><h2>Field team availability</h2><p>{snapshot?.readiness ? `${snapshot.readiness.availableTeams} teams available in this training workspace.` : "Team availability is not exposed by the rescue API. Use Dispatch to request assignments from available teams."}</p></section>}
+      {page === "Field teams" && snapshot && <FieldTeams teams={snapshot.teams} />}
       {page === "Simulation" && <Simulation />}
       {page === "Audit log" && <AuditLog />}
     </main>
