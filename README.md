@@ -26,7 +26,7 @@ The example env enables demo mode. Open the local Vite URL. In the citizen view,
 
 ```powershell
 sam build --template-file refuar-template.yaml
-sam deploy --guided --template-file refuar-template.yaml --parameter-overrides AllowedOrigin=https://YOUR-APP.amplifyapp.com
+sam deploy --guided --template-file refuar-template.yaml --parameter-overrides AllowedOrigin=https://YOUR-APP.amplifyapp.com NightSheltersTable=RESCUE_STACK_SHELTERS_TABLE
 ```
 
 Use stack outputs for `VITE_API_URL`, `VITE_USER_POOL_ID`, and `VITE_USER_POOL_CLIENT_ID` in `frontend/.env`, and set `VITE_USE_MOCK=false`. Seed simulated shelters with `SHELTERS_TABLE` set to the output table name, then run `python scripts/seed_refuar.py`. Create Cognito users in the `operator` or `ngo` group. Set an operator's Cognito `sub` as `operatorSub` on their assigned shelter record. Configure Amplify Hosting with `frontend/amplify.yml`. Keep Bedrock model ID empty unless model access and cost are verified.

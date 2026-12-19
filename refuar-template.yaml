@@ -12,6 +12,9 @@ Parameters:
   SharedUserPoolClientId:
     Type: String
     Default: ''
+  NightSheltersTable:
+    Type: String
+    Description: Shelters table of the rescue stack (real Delhi shelters), read only
   BedrockModelId:
     Type: String
     Default: ''
@@ -26,6 +29,7 @@ Globals:
     Environment:
       Variables:
         SHELTERS_TABLE: !Ref Shelters
+        NIGHT_SHELTERS_TABLE: !Ref NightSheltersTable
         BEDROCK_MODEL_ID: !Ref BedrockModelId
 Resources:
   Shelters:
@@ -106,6 +110,10 @@ Resources:
       Policies:
         - DynamoDBReadPolicy:
             TableName: !Ref Shelters
+        - Statement:
+            - Effect: Allow
+              Action: dynamodb:Scan
+              Resource: !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${NightSheltersTable}
         - DynamoDBWritePolicy:
             TableName: !Ref Shelters
         - Statement:
@@ -113,6 +121,13 @@ Resources:
               Action: bedrock:InvokeModel
               Resource: !Sub arn:aws:bedrock:${AWS::Region}::foundation-model/*
       Events:
+        PublicNightShelters:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /night-shelters
+            Method: GET
+            Auth: {Authorizer: NONE}
         PublicShelters:
           Type: HttpApi
           Properties:

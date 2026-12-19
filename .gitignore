@@ -7,6 +7,7 @@ node_modules/
 frontend/dist/
 frontend/tsconfig.tsbuildinfo
 frontend/.env
+frontend/.env*.local
 model/
 *.joblib
 .env

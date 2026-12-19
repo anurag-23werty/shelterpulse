@@ -2,14 +2,13 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { StaffGate, StaffLogin, StaffSignOut } from "./auth/StaffGate";
 import { useStaff } from "./auth/staff";
 import { Badge, Button, Notice } from "./components/ui/primitives";
-import { api, cachedAt, mockMode, usingCachedData } from "./api";
-import type { Alert, Needs, Recommendation, Shelter } from "./types";
+import { api, mockMode } from "./api";
+import FindShelter from "./FindShelter";
+import type { Alert, Shelter } from "./types";
 
-const labels: Record<string, string> = { medicalAid: "Medical aid", wheelchairAccessible: "Wheelchair access", drinkingWater: "Drinking water", sanitation: "Sanitation", foodServings: "Food servings", waterLitres: "Water litres", blankets: "Blankets" };
-const startNeeds: Needs = { familySize: 4, latitude: 19.076, longitude: 72.8777, requiredFacilities: ["wheelchairAccessible"] };
+const labels: Record<string, string> = { foodServings: "Food servings", waterLitres: "Water litres", blankets: "Blankets" };
 type Tab = "find" | "operator" | "ngo" | "staff";
 
-const ShelterMap = lazy(() => import("./ShelterMap"));
 const RescueWorkspace = lazy(() => import("./rescue/RescueWorkspace"));
 
 export default function App() {
@@ -21,21 +20,17 @@ export default function App() {
 
 function ShelterServices({ openRescue }: { openRescue: () => void }) {
   const [tab, setTab] = useState<Tab>("find");
-  const [shelters, setShelters] = useState<Shelter[]>([]);
-  const [needs, setNeeds] = useState<Needs>(startNeeds);
-  const [matches, setMatches] = useState<Recommendation[]>([]);
   const [selected, setSelected] = useState("SH001");
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [analytics, setAnalytics] = useState({ shelters: 0, open: 0, availableSpaces: 0, alerts: 0 });
   const [summary, setSummary] = useState("");
   const [message, setMessage] = useState("");
-  const [cached, setCached] = useState(false);
   const { session } = useStaff();
   const canOperate = mockMode || Boolean(session?.roles.includes("operator"));
   const canMonitor = mockMode || Boolean(session?.roles.includes("ngo"));
   const [assignedShelters, setAssignedShelters] = useState<Shelter[]>([]);
   const [edit, setEdit] = useState({ occupied: 0, status: "OPEN" as Shelter["status"], foodServings: 0, waterLitres: 0, blankets: 0 });
-  const current = (tab === "operator" ? assignedShelters : shelters).find(s => s.shelterId === selected);
+  const current = assignedShelters.find(s => s.shelterId === selected);
 
   const refresh = async () => {
     try {
@@ -53,25 +48,20 @@ function ShelterServices({ openRescue }: { openRescue: () => void }) {
         }
         return;
       }
-      if (tab !== "find") return;
-      const next = await api.shelters(); setShelters(next);
-      setMatches(await api.recommend(needs));
-      setCached(usingCachedData);
-      setMessage("");
     } catch (e) { setMessage(String(e)); }
   };
-  useEffect(() => { void refresh(); const timer = setInterval(() => void refresh(), 10000); return () => clearInterval(timer); }, [tab, needs, canOperate, canMonitor, session?.subject]);
+  useEffect(() => { void refresh(); const timer = setInterval(() => void refresh(), 10000); return () => clearInterval(timer); }, [tab, canOperate, canMonitor, session?.subject]);
   useEffect(() => { if (current) setEdit({ occupied: current.occupied, status: current.status, ...current.resources }); }, [selected, current?.version]);
   const choose = (id: string) => setSelected(id);
-  const setFacility = (key: string) => setNeeds(v => ({ ...v, requiredFacilities: v.requiredFacilities.includes(key) ? v.requiredFacilities.filter(x => x !== key) : [...v.requiredFacilities, key] }));
-  const save = async () => { if (!current) return; try { let updated = await api.update(current.shelterId, current.version, { occupied: edit.occupied, status: edit.status }); updated = await api.resources(current.shelterId, updated.version, { foodServings: edit.foodServings, waterLitres: edit.waterLitres, blankets: edit.blankets }); setMessage(`${updated.name} updated. Citizen recommendations will refresh.`); await refresh(); } catch (e) { setMessage(String(e)); } };
-  const useLocation = () => navigator.geolocation?.getCurrentPosition(p => setNeeds(v => ({ ...v, latitude: p.coords.latitude, longitude: p.coords.longitude })), () => setMessage("Location unavailable. Using demo location."));
+  const save = async () => { if (!current) return; try { let updated = await api.update(current.shelterId, current.version, { occupied: edit.occupied, status: edit.status }); updated = await api.resources(current.shelterId, updated.version, { foodServings: edit.foodServings, waterLitres: edit.waterLitres, blankets: edit.blankets }); setMessage(`${updated.name} updated.`); await refresh(); } catch (e) { setMessage(String(e)); } };
 
   return <div className="app">
-    <header className="top"><div><div className="brand"><span className="brand-mark" aria-hidden="true">⌂</span><div>REFUAR<small>Shelter coordination</small></div></div></div><nav aria-label="Main navigation"><button className={tab === "find" ? "active" : ""} aria-pressed={tab === "find"} onClick={() => setTab("find")}>Find shelter</button><button className={tab === "operator" ? "active" : ""} aria-pressed={tab === "operator"} onClick={() => setTab("operator")}>Operator</button><button className={tab === "ngo" ? "active" : ""} aria-pressed={tab === "ngo"} onClick={() => setTab("ngo")}>NGO dashboard</button><button onClick={openRescue}>Rescue operations</button><button className="staff-nav" aria-current={tab === "staff" ? "page" : undefined} onClick={() => setTab("staff")}>{session ? "Staff account" : "Staff sign in"}</button></nav></header>
-    <Notice className="banner" tone="warning"><b>Prototype with simulated shelter data.</b> Confirm availability and travel safety with local authorities before moving. {mockMode ? <span>Demo mode · changes stay in this browser</span> : cached && <span>Cached data from {cachedAt() ? new Date(cachedAt()!).toLocaleString() : "unknown time"} · may be outdated</span>}</Notice>
+    <header className="top"><div><div className="brand"><span className="brand-mark" aria-hidden="true">⌂</span><div>REFUAR<small>Shelter coordination</small></div></div></div><nav aria-label="Main navigation"><button className={tab === "find" ? "active" : ""} aria-pressed={tab === "find"} onClick={() => { setMessage(""); setTab("find"); }}>Find shelter</button><button className={tab === "operator" ? "active" : ""} aria-pressed={tab === "operator"} onClick={() => setTab("operator")}>Operator</button><button className={tab === "ngo" ? "active" : ""} aria-pressed={tab === "ngo"} onClick={() => setTab("ngo")}>NGO dashboard</button><button onClick={openRescue}>Rescue operations</button><button className="staff-nav" aria-current={tab === "staff" ? "page" : undefined} onClick={() => setTab("staff")}>{session ? "Staff account" : "Staff sign in"}</button></nav></header>
+    {tab === "find"
+      ? <Notice className="banner" tone="warning"><b>Student prototype, not an official service.</b> Beds can fill up at any time. In an emergency call 112.</Notice>
+      : <Notice className="banner" tone="warning"><b>Demo pages with simulated shelters.</b> These are not real shelters or supplies.{mockMode && <span>Changes stay in this browser</span>}</Notice>}
     {message && <Notice className="notice" role="status">{message}</Notice>}
-    {tab === "find" && <main className="grid"><section className="panel"><h1>Find a shelter</h1><p>See available spaces and facilities, then find shelters that fit your group.</p><div className="form-row"><label>People in your group<input type="number" min="1" max="50" value={needs.familySize} onChange={e => setNeeds(v => ({ ...v, familySize: Math.max(1, Number(e.target.value)) }))} /></label><Button onClick={useLocation} variant="outline">Use my location</Button></div><fieldset><legend>Facilities you need</legend>{Object.entries(labels).slice(0, 4).map(([key, label]) => <label className="check" key={key}><input type="checkbox" checked={needs.requiredFacilities.includes(key)} onChange={() => setFacility(key)} /> {label}</label>)}</fieldset><button className="find-action" onClick={() => void refresh()}>Find suitable shelters</button><h2>Recommended shelters <span className="count">{matches.length}</span></h2>{matches.length === 0 && <p className="empty">No eligible shelters found. Contact local emergency services for help.</p>}{matches.map(m => <button type="button" aria-pressed={selected === m.shelter.shelterId} className={`card ${selected === m.shelter.shelterId ? "chosen" : ""}`} key={m.shelter.shelterId} onClick={() => choose(m.shelter.shelterId)}><span className="card-top"><b>{m.shelter.name}</b><strong>{m.shelter.availableCapacity} spaces</strong></span><span className="card-distance">{m.distanceKm} km away</span><span className="tags"><Badge tone="success">Open</Badge>{m.shelter.facilities.wheelchairAccessible && <span>Wheelchair access</span>}{m.shelter.stale && <Badge tone="warning">Update is old</Badge>}</span><small>Updated {new Date(m.shelter.lastUpdated).toLocaleString()} · Straight-line distance</small></button>)}</section><section className="map-panel"><Suspense fallback={<div className="map" role="status">Loading map…</div>}><ShelterMap shelters={shelters} selected={selected} onSelect={choose} /></Suspense>{current && <div className="map-caption"><b>{current.name}</b><span>{current.status} · {current.availableCapacity} spaces · {current.stale ? "Stale update" : "Recently updated"}</span></div>}</section></main>}
+    {tab === "find" && <FindShelter />}
     {tab === "staff" && (session ? <main className="auth panel">
       <h1>Staff account</h1>
       <p>Open a workspace assigned to your account.</p>

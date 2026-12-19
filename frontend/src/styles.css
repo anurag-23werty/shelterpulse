@@ -90,7 +90,17 @@ legend { font-weight: 700; }
 .map { height: clamp(480px, 72vh, 740px); }
 .map-pin { width: 28px; height: 28px; min-height: 28px; border: 3px solid white; border-radius: 50%; padding: 0; box-shadow: 0 1px 7px #1D293966; }
 .map-pin.open { background: #167D72; }
+.map-pin.full { background: #B4534B; }
 .map-pin.closed { background: #64748B; }
+.map-pin { width: 20px; height: 20px; min-height: 20px; border-width: 2px; }
+.map-pin.selected { z-index: 2; }
+.map-key { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; }
+.dot.open { background: #167D72; }
+.dot.full { background: #B4534B; }
+.dot.closed { background: #64748B; }
+.search-from, .forecast-for { font-size: 14px; margin: 8px 0 12px; }
+.source { display: block; color: var(--muted); line-height: 1.5; margin-top: 16px; }
 .map-pin.selected { outline: 3px solid #ac6a0d; outline-offset: 1px; }
 .map-pin:focus-visible { outline: 3px solid #2767a8; outline-offset: 4px; }
 .map-caption {
@@ -146,3 +156,5 @@ legend { font-weight: 700; }
   .top nav { flex-wrap: wrap; }
   .top nav button { flex: 1 0 30%; }
 }
+
+.card-link { display: inline-block; padding: 10px 14px; margin: -4px 0 12px; color: var(--action); font-weight: 650; }

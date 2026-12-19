@@ -2,6 +2,7 @@
 import json
 import logging
 import os
+import time
 from decimal import Decimal
 
 import boto3
@@ -9,6 +10,7 @@ from botocore.exceptions import ClientError
 
 from staff_identity import principal
 
+from refuar import night_shelters
 from refuar.core import FACILITIES, alerts, public_shelter, recommend
 
 log = logging.getLogger(__name__)
@@ -42,6 +44,26 @@ def all_shelters():
         start = result.get("LastEvaluatedKey")
         if not start:
             return items
+
+
+_night = {"at": 0.0, "items": []}
+
+
+def all_night_shelters():
+    """The rescue stack's real Delhi shelters, read only. Kept for a minute: the data changes every 30."""
+    if _night["items"] and time.monotonic() - _night["at"] < 60:
+        return _night["items"]
+    source = boto3.resource("dynamodb").Table(os.environ["NIGHT_SHELTERS_TABLE"])
+    names = {f"#{f}": f for f in night_shelters.FIELDS}
+    kw, items = {"ProjectionExpression": ", ".join(names), "ExpressionAttributeNames": names}, []
+    while True:
+        result = source.scan(**kw)
+        items.extend(normal(result.get("Items", [])))
+        if not result.get("LastEvaluatedKey"):
+            break
+        kw["ExclusiveStartKey"] = result["LastEvaluatedKey"]
+    _night.update(at=time.monotonic(), items=items)
+    return items
 
 
 def get_shelter(shelter_id):
@@ -135,6 +157,9 @@ def handler(event, context):
         if method == "GET" and len(parts) == 2 and parts[0] == "shelters":
             s = get_shelter(parts[1])
             return response(200, public_shelter(s)) if s else response(404, {"error": "Shelter not found"})
+        if method == "GET" and path == "/night-shelters":
+            wanted = night_shelters.parse(event.get("queryStringParameters"))
+            return response(200, night_shelters.search(all_night_shelters(), *wanted))
         if method == "POST" and path == "/recommend":
             validate_request(body)
             return response(200, {"recommendations": recommend(all_shelters(), body)})
