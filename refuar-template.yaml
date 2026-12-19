@@ -149,6 +149,12 @@ Resources:
             Path: /recommend
             Method: POST
             Auth: {Authorizer: NONE}
+        NightOverview:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /night-overview
+            Method: GET
         OperatorAssignments:
           Type: HttpApi
           Properties:

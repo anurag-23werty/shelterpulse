@@ -158,3 +158,16 @@ legend { font-weight: 700; }
 }
 
 .card-link { display: inline-block; padding: 10px 14px; margin: -4px 0 12px; color: var(--action); font-weight: 650; }
+
+.metrics.four { grid-template-columns: repeat(4, 1fr); }
+.ops > .panel { margin-bottom: 18px; }
+.table-scroll { overflow-x: auto; }
+.table-scroll table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; font-variant-numeric: tabular-nums; }
+.table-scroll th, .table-scroll td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.table-scroll thead th { color: var(--muted); font-size: 13px; font-weight: 600; }
+.table-scroll meter { width: 84px; height: 10px; margin-left: 10px; vertical-align: middle; }
+.shelter-list { list-style: none; margin: 0 0 14px; padding: 0; }
+.shelter-list li { display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.ops-grid .shelter-list small { margin-top: 3px; }
+.list-end { display: grid; justify-items: end; align-content: start; text-align: right; flex-shrink: 0; max-width: 45%; }
+@media (max-width: 780px) { .metrics.four { grid-template-columns: 1fr 1fr; } }

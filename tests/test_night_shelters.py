@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 import pytest
 
 from handlers import refuar_api
-from refuar.night_shelters import parse, search
+from refuar.night_shelters import overview, parse, search
 
 NOW = datetime(2026, 12, 19, 14, tzinfo=timezone.utc)
 
@@ -79,3 +79,36 @@ def test_reply_is_compressed_only_when_the_browser_accepts_it(monkeypatch):
     packed = refuar_api.handler({**event, "headers": {"accept-encoding": "gzip, br"}}, None)
     assert packed["isBase64Encoded"] and packed["headers"]["Content-Encoding"] == "gzip"
     assert json.loads(gzip.decompress(base64.b64decode(packed["body"]))) == json.loads(plain["body"])
+
+
+def test_overview_adds_up_and_never_counts_silent_shelters_as_space():
+    silent = shelter("silent", 0, 0, district="East", last_night_occ=None); silent["forecast"]["basis"] = "no_recent_report"
+    r = overview([shelter("a", 20, 30, district="East", last_night_occ=20), shelter("b", 0, 2, district="North", last_night_occ=48),
+                  shelter("c", 0, 0, district="North", last_night_occ=60), silent], NOW)
+    assert r["total"] == {"shelters": 4, "reporting": 3, "capacity": 150, "occupied": 128, "bedsExpected": 32, "nearlyFull": 2, "overCapacity": 1, "bedsUnknown": 0}
+    assert [d["name"] for d in r["districts"]] == ["North", "East"]           # tightest district first
+    assert [s["code"] for s in r["full"]] == ["c", "b"] and [s["code"] for s in r["silent"]] == ["silent"]
+    assert r["silent"][0]["occupied"] is None
+
+
+def test_overview_without_data_does_not_crash():
+    assert overview([])["total"]["shelters"] == 0
+    assert overview([shelter("a", capacity=None, last_night_occ=None)])["total"]["capacity"] == 0
+
+
+@pytest.mark.parametrize("group,code", [(None, 401), ("field_team", 403), ("operator", 403), ("ngo", 200), ("ngo_viewer", 200), ("coordinator", 200)])
+def test_overview_needs_an_ngo_or_coordinator_login(monkeypatch, group, code):
+    monkeypatch.setattr(refuar_api, "all_night_shelters", lambda: [shelter("a")])
+    claims = {"sub": "x", "token_use": "id", "cognito:groups": [group]} if group else {}
+    event = {"rawPath": "/night-overview", "requestContext": {"http": {"method": "GET"}, "authorizer": {"jwt": {"claims": claims}}}}
+    assert refuar_api.handler(event, None)["statusCode"] == code
+
+
+def test_overview_counts_shelters_that_have_no_location_field():
+    s = shelter("a"); del s["lat"], s["lon"]
+    assert overview([s])["total"]["bedsExpected"] == 8 and find([s])["withoutLocation"] == 1
+
+
+def test_shelter_without_a_listed_bed_count_is_not_called_full():
+    r = overview([shelter("a", 0, 0, capacity=0, last_night_occ=206)])
+    assert r["full"] == [] and r["total"]["overCapacity"] == 0 and r["total"]["bedsUnknown"] == 1

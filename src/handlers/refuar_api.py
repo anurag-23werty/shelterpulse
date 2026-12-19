@@ -177,6 +177,10 @@ def handler(event, context):
         claims, groups = principal(event)
         if not claims:
             return response(401, {"error": "Authentication required"})
+        if method == "GET" and path == "/night-overview":
+            if not groups.intersection({"ngo", "ngo_viewer", "coordinator"}):
+                return response(403, {"error": "NGO access required"})
+            return compressed(event, response(200, night_shelters.overview(all_night_shelters())))
         if method == "GET" and path == "/me/shelters":
             if "operator" not in groups:
                 return response(403, {"error": "Operator access required"})
