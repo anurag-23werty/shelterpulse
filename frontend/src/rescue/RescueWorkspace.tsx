@@ -4,7 +4,7 @@ import { useStaff } from "../auth/staff";
 import { Activity, ArrowLeft, ClipboardList, House, LayoutDashboard, MapPin, Plus, Radio, ShieldCheck, Truck } from "lucide-react";
 import { backendConfigured, generatePlan, loadSnapshot, request, synthetic, type Snapshot } from "./api";
 import { STALE_HOURS, type PlanItem, type Report, type Team } from "./types";
-import { useWorkspace, type RescuePage } from "./workspace";
+import { useFilters, useRescueRoute, type RescuePage } from "./workspace";
 import { AuditLog, FieldAssignments, Simulation } from "./SupportingViews";
 import { BrandMark } from "../components/BrandMark";
 import NewCall from "./NewCall";
@@ -25,7 +25,7 @@ const wait = (created: string) => Math.max(0, Math.floor((Date.now() - Date.pars
 const severity = (report: Report) => report.critical ? "Critical" : report.score >= 70 ? "High" : "Standard";
 
 function CaseTable({ reports }: { reports: Report[] }) {
-  const selectCase = useWorkspace(state => state.selectCase);
+  const { selectCase } = useRescueRoute();
   if (!reports.length) return <p className="rescue-empty">No rescue cases match this view.</p>;
   return <div className="rescue-scroll"><table>
     <thead><tr><th>Case</th><th>Priority</th><th>Waiting</th><th>Group</th><th>Conditions</th><th>Status</th></tr></thead>
@@ -39,8 +39,8 @@ function CaseTable({ reports }: { reports: Report[] }) {
 }
 
 function CaseDetail({ report }: { report: Report }) {
-  const select = useWorkspace(state => state.selectCase);
-  return <Sheet title={`Case ${report.report_id}`} description={`${severity(report)} · ${report.score.toFixed(0)} / 100 · ${wait(report.created_at)} min waiting`} onClose={() => select(null)}>
+  const { closePanel } = useRescueRoute();
+  return <Sheet title={`Case ${report.report_id}`} description={`${severity(report)} · ${report.score.toFixed(0)} / 100 · ${wait(report.created_at)} min waiting`} onClose={closePanel}>
     <p>{report.group_size} people · {report.age_group} · {report.cover_type} cover{report.injured_or_unwell ? " · injured or unwell" : ""}</p>
     <h3>Priority score breakdown</h3>
     {factors.map(([key, label, maximum]) => <div className="factor" key={key}>
@@ -142,11 +142,11 @@ export default function RescueWorkspace({ exit }: { exit: () => void }) {
 }
 
 function CoordinatorWorkspace({ exit }: { exit: () => void }) {
-  const { page, search, severity: filter, selectedCase, navigate, searchCases, filterSeverity, selectCase } = useWorkspace();
+  const { page, adding, selectedCase, navigate, startCall, showSaved, closePanel } = useRescueRoute();
+  const { search, severity: filter, searchCases, filterSeverity } = useFilters();
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [error, setError] = useState("");
   const [revision, refresh] = useState(0);
-  const [adding, setAdding] = useState(false);
   const [saved, setSaved] = useState("");
   useEffect(() => {
     const controller = new AbortController();
@@ -180,7 +180,7 @@ function CoordinatorWorkspace({ exit }: { exit: () => void }) {
     </aside>
     <main className="rescue-content">
       <header className="rescue-header"><div><h1>{page}</h1><p>Night response · Delhi</p></div>
-        <div className="rescue-header-meta"><span>{synthetic ? "Training workspace" : "Coordinator workspace"}</span><Button variant="dispatch" onClick={() => { setSaved(""); setAdding(true); }}><Plus size={16} aria-hidden="true" /> New rescue call</Button><Button variant="outline" onClick={() => refresh(value => value + 1)}>Refresh data</Button>{!synthetic && <StaffSignOut />}</div>
+        <div className="rescue-header-meta"><span>{synthetic ? "Training workspace" : "Coordinator workspace"}</span><Button variant="dispatch" onClick={() => { setSaved(""); startCall(); }}><Plus size={16} aria-hidden="true" /> New rescue call</Button><Button variant="outline" onClick={() => refresh(value => value + 1)}>Refresh data</Button>{!synthetic && <StaffSignOut />}</div>
       </header>
       {synthetic && <Notice tone="warning" className="rescue-notice">Synthetic case and shelter records. Use this workspace for training and review.</Notice>}
       {saved && <Notice tone="success" className="rescue-notice" role="status">Call {saved} is in the rescue queue.</Notice>}
@@ -203,7 +203,7 @@ function CoordinatorWorkspace({ exit }: { exit: () => void }) {
       {page === "Simulation" && <Simulation />}
       {page === "Audit log" && <AuditLog />}
     </main>
-    {adding && <NewCall onClose={() => setAdding(false)} onSaved={id => { setAdding(false); setSaved(id); searchCases(""); filterSeverity("all"); navigate("Rescue queue"); refresh(value => value + 1); selectCase(id); }} />}
+    {adding && <NewCall onClose={closePanel} onSaved={id => { setSaved(id); searchCases(""); filterSeverity("all"); refresh(value => value + 1); showSaved(id); }} />}
     {selected && <CaseDetail key={selected.report_id} report={selected} />}
   </div>;
 }

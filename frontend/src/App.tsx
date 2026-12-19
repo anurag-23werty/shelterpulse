@@ -3,25 +3,28 @@ import { StaffGate, StaffLogin, StaffSignOut } from "./auth/StaffGate";
 import { useStaff } from "./auth/staff";
 import { Button, Notice } from "./components/ui/primitives";
 import { api, mockMode } from "./api";
+import { open, usePath } from "./navigation";
 import { BrandMark } from "./components/BrandMark";
 import FindShelter from "./FindShelter";
 import NgoDashboard from "./NgoDashboard";
 import type { Shelter } from "./types";
 
 const labels: Record<string, string> = { foodServings: "Food servings", waterLitres: "Water litres", blankets: "Blankets" };
-type Tab = "find" | "operator" | "ngo" | "staff";
+const tabs = ["find", "operator", "ngo", "staff"] as const;
+type Tab = (typeof tabs)[number];
+const setTab = (tab: Tab) => open(tab === "find" ? "" : tab);
+const openRescue = () => open("rescue/overview");
 
 const RescueWorkspace = lazy(() => import("./rescue/RescueWorkspace"));
 
 export default function App() {
-  const [rescueOpen, setRescueOpen] = useState(false);
-  return rescueOpen
-    ? <Suspense fallback={<p role="status">Loading rescue operations…</p>}><RescueWorkspace exit={() => setRescueOpen(false)} /></Suspense>
-    : <ShelterServices openRescue={() => setRescueOpen(true)} />;
+  const [section] = usePath().split("/");
+  return section === "rescue"
+    ? <Suspense fallback={<p role="status">Loading rescue operations…</p>}><RescueWorkspace exit={() => open("")} /></Suspense>
+    : <ShelterServices tab={tabs.find(tab => tab === section) ?? "find"} />;
 }
 
-function ShelterServices({ openRescue }: { openRescue: () => void }) {
-  const [tab, setTab] = useState<Tab>("find");
+function ShelterServices({ tab }: { tab: Tab }) {
   const [selected, setSelected] = useState("SH001");
   const [message, setMessage] = useState("");
   const { session } = useStaff();
