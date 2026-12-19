@@ -3,11 +3,20 @@ Transform: AWS::Serverless-2016-10-31
 Description: REFUAR emergency shelter coordination prototype
 Parameters:
   AllowedOrigin:
+    Type: CommaDelimitedList
+    Description: Website origins allowed to call the API
+  SharedUserPoolId:
     Type: String
-    Description: Deployed frontend origin
+    Default: ''
+    Description: Existing staff user pool (leave empty to create one)
+  SharedUserPoolClientId:
+    Type: String
+    Default: ''
   BedrockModelId:
     Type: String
     Default: ''
+Conditions:
+  OwnPool: !Equals [!Ref SharedUserPoolId, '']
 Globals:
   Function:
     Runtime: python3.12
@@ -33,6 +42,7 @@ Resources:
         PointInTimeRecoveryEnabled: true
   UserPool:
     Type: AWS::Cognito::UserPool
+    Condition: OwnPool
     Properties:
       UsernameAttributes: [email]
       AutoVerifiedAttributes: [email]
@@ -42,6 +52,7 @@ Resources:
         - {Name: team, AttributeDataType: String, Mutable: true, StringAttributeConstraints: {MinLength: '1', MaxLength: '64'}}
   UserPoolClient:
     Type: AWS::Cognito::UserPoolClient
+    Condition: OwnPool
     Properties:
       UserPoolId: !Ref UserPool
       GenerateSecret: false
@@ -53,26 +64,29 @@ Resources:
     Type: AWS::Cognito::UserPoolGroup
     Properties:
       GroupName: operator
-      UserPoolId: !Ref UserPool
+      UserPoolId: !If [OwnPool, !Ref UserPool, !Ref SharedUserPoolId]
   NgoGroup:
     Type: AWS::Cognito::UserPoolGroup
     Properties:
       GroupName: ngo
-      UserPoolId: !Ref UserPool
+      UserPoolId: !If [OwnPool, !Ref UserPool, !Ref SharedUserPoolId]
   CoordinatorGroup:
     Type: AWS::Cognito::UserPoolGroup
+    Condition: OwnPool
     Properties: {GroupName: coordinator, UserPoolId: !Ref UserPool}
   FieldTeamGroup:
     Type: AWS::Cognito::UserPoolGroup
+    Condition: OwnPool
     Properties: {GroupName: field_team, UserPoolId: !Ref UserPool}
   NgoViewerGroup:
     Type: AWS::Cognito::UserPoolGroup
+    Condition: OwnPool
     Properties: {GroupName: ngo_viewer, UserPoolId: !Ref UserPool}
   HttpApi:
     Type: AWS::Serverless::HttpApi
     Properties:
       CorsConfiguration:
-        AllowOrigins: [!Ref AllowedOrigin]
+        AllowOrigins: !Ref AllowedOrigin
         AllowHeaders: [authorization, content-type]
         AllowMethods: [GET, POST, PATCH, OPTIONS]
       Auth:
@@ -81,8 +95,10 @@ Resources:
           CognitoJwt:
             IdentitySource: $request.header.Authorization
             JwtConfiguration:
-              issuer: !Sub https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}
-              audience: [!Ref UserPoolClient]
+              issuer: !Sub
+                - https://cognito-idp.${AWS::Region}.amazonaws.com/${StaffPool}
+                - StaffPool: !If [OwnPool, !Ref UserPool, !Ref SharedUserPoolId]
+              audience: [!If [OwnPool, !Ref UserPoolClient, !Ref SharedUserPoolClientId]]
   ApiFn:
     Type: AWS::Serverless::Function
     Properties:
@@ -158,8 +174,8 @@ Outputs:
   ApiUrl:
     Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com
   UserPoolId:
-    Value: !Ref UserPool
+    Value: !If [OwnPool, !Ref UserPool, !Ref SharedUserPoolId]
   UserPoolClientId:
-    Value: !Ref UserPoolClient
+    Value: !If [OwnPool, !Ref UserPoolClient, !Ref SharedUserPoolClientId]
   SheltersTable:
     Value: !Ref Shelters

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import maplibregl from "maplibre-gl";
-import type { Report, Shelter } from "./types";
+import { STALE_HOURS, type Report, type Shelter } from "./types";
 
 export default function RescueMap({ reports, shelters }: { reports: Report[]; shelters: Shelter[] }) {
   const container = useRef<HTMLDivElement>(null);
@@ -28,7 +28,7 @@ export default function RescueMap({ reports, shelters }: { reports: Report[]; sh
       ...reports.map(report => ({ lat: report.lat, lon: report.lon, title: report.report_id, color: report.critical ? "#C94B48" : "#E7A23B" })),
       ...shelters.map(shelter => ({
         lat: shelter.lat, lon: shelter.lon, title: shelter.name,
-        color: shelter.stale_hours > 6 || !shelter.forecast ? "#64748B" : shelter.forecast.p10 >= 5 ? "#167D72" : shelter.forecast.p10 > 0 ? "#E7A23B" : "#172B43",
+        color: shelter.stale_hours > STALE_HOURS || !shelter.forecast ? "#64748B" : shelter.forecast.p10 >= 5 ? "#167D72" : shelter.forecast.p10 > 0 ? "#E7A23B" : "#172B43",
       })),
     ].filter(marker => Number.isFinite(marker.lat) && Number.isFinite(marker.lon))
       .map(marker => {

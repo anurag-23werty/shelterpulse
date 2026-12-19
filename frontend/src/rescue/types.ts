@@ -1,4 +1,6 @@
 // Mirrors docs/CONTRACTS.md
+// DUSIB reports a night once, at about 9 AM the next day, so 12-15 h old is normal in the evening. See docs/CONTRACTS.md
+export const STALE_HOURS = 24;
 export type Forecast = { p10: number; p50: number; p90: number; updated_at: string };
 export type Shelter = {
   shelter_code: string; name: string; purpose: string; capacity: number;

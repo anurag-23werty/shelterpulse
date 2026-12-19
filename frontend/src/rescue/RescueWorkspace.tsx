@@ -3,7 +3,7 @@ import { StaffGate, StaffSignOut } from "../auth/StaffGate";
 import { useStaff } from "../auth/staff";
 import { Activity, ArrowLeft, ClipboardList, House, LayoutDashboard, MapPin, Radio, ShieldCheck, Truck } from "lucide-react";
 import { backendConfigured, generatePlan, loadSnapshot, request, synthetic, type Snapshot } from "./api";
-import type { PlanItem, Report } from "./types";
+import { STALE_HOURS, type PlanItem, type Report } from "./types";
 import { useWorkspace, type RescuePage } from "./workspace";
 import { AuditLog, FieldAssignments, Simulation } from "./SupportingViews";
 import { Badge, Button, Notice } from "../components/ui/primitives";
@@ -98,8 +98,8 @@ function Shelters({ shelters }: { shelters: Snapshot["shelters"] }) {
       <thead><tr><th>Shelter</th><th>Eligibility</th><th>Capacity</th><th>Last occupancy</th><th>Forecast free beds</th><th>Report age</th></tr></thead>
       <tbody>{matches.map(shelter => <tr key={shelter.shelter_code}>
         <td>{shelter.name}</td><td>{shelter.purpose}</td><td>{shelter.capacity}</td><td>{shelter.last_night_occ ?? "Unknown"}</td>
-        <td>{shelter.forecast && shelter.stale_hours <= 6 ? `${shelter.forecast.p10}–${shelter.forecast.p90} · conservative ${shelter.forecast.p10}` : "Unverified"}</td>
-        <td>{Number.isFinite(shelter.stale_hours) ? `${shelter.stale_hours.toFixed(1)} h` : "Unknown"}{shelter.stale_hours > 6 ? " · stale" : ""}</td>
+        <td>{shelter.forecast && shelter.stale_hours <= STALE_HOURS ? `${shelter.forecast.p10}–${shelter.forecast.p90} · conservative ${shelter.forecast.p10}` : "Unverified"}</td>
+        <td>{Number.isFinite(shelter.stale_hours) ? `${shelter.stale_hours.toFixed(1)} h` : "Unknown"}{shelter.stale_hours > STALE_HOURS ? " · stale" : ""}</td>
       </tr>)}</tbody>
     </table></div>}
   </section>;
@@ -147,7 +147,7 @@ function CoordinatorWorkspace({ exit }: { exit: () => void }) {
     ["Critical cases", snapshot ? reports.filter(report => report.critical).length : "—", Activity],
     ["Pending reports", snapshot ? reports.filter(report => report.status === "open").length : "—", ClipboardList],
     ["Available teams", snapshot?.readiness?.availableTeams ?? "—", Truck],
-    ["Shelters with forecast space", shelters?.filter(s => s.stale_hours <= 6 && (s.forecast?.p10 ?? 0) > 0).length ?? "—", House],
+    ["Shelters with forecast space", shelters?.filter(s => s.stale_hours <= STALE_HOURS && (s.forecast?.p10 ?? 0) > 0).length ?? "—", House],
   ] as const;
   function go(next: RescuePage) { navigate(next); }
   return <div className="rescue-shell">
@@ -161,11 +161,11 @@ function CoordinatorWorkspace({ exit }: { exit: () => void }) {
         <div className="rescue-header-meta"><span>{synthetic ? "Training workspace" : "Coordinator workspace"}</span><Button variant="outline" onClick={() => refresh(value => value + 1)}>Refresh data</Button>{!synthetic && <StaffSignOut />}</div>
       </header>
       {synthetic && <Notice tone="warning" className="rescue-notice">Synthetic case and shelter records. Use this workspace for training and review.</Notice>}
-      {error ? <Notice tone="critical" className="rescue-notice" role="alert">{error}</Notice> : !snapshot && <p role="status">Loading rescue dataâ€¦</p>}
+      {error ? <Notice tone="critical" className="rescue-notice" role="alert">{error}</Notice> : !snapshot && <p role="status">Loading rescue data…</p>}
       {page === "Overview" && <>
         <div className="rescue-kpis">{stats.map(([label, count, Icon]) => <section className="rescue-kpi" key={label}><Icon size={18} aria-hidden="true" /><strong>{count}</strong><span>{label}</span></section>)}</div>
         {snapshot && <section className="rescue-panel"><div className="rescue-panel-heading"><h2><MapPin size={18} aria-hidden="true" /> Operations map</h2><span>Cases in amber or red · shelter status by availability</span></div>
-          <Suspense fallback={<p role="status">Loading mapâ€¦</p>}><RescueMap reports={reports} shelters={snapshot.shelters} /></Suspense>
+          <Suspense fallback={<p role="status">Loading map…</p>}><RescueMap reports={reports} shelters={snapshot.shelters} /></Suspense>
         </section>}
         <section className="rescue-panel"><div className="rescue-panel-heading"><h2>Priority queue</h2><Button variant="outline" onClick={() => go("Rescue queue")}>View queue</Button></div><CaseTable reports={reports.slice(0, 5)} /></section>
       </>}

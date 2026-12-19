@@ -77,7 +77,7 @@ export function AuditLog() {
 
 export function Simulation() {
   const { data, error } = useRead<{ policies?: Record<string, Metrics>; nights?: number }>("/sim/compare");
-  const names: Record<string, string> = { fcfs: "First come, first served", nearest: "Nearest team", shelterpulse: "REFUAR" };
+  const names: Record<string, string> = { own_area: "DUSIB today (own area)", fcfs: "First come, first served", nearest: "Newest call, nearest team", shelterpulse: "ShelterPulse" };
   return <section className="rescue-panel"><h2>Policy comparison</h2>
     {error && <p role="alert">{error}</p>}
     {synthetic || (data && !data.policies) ? <p>No simulation results have been published.</p> : !data && !error && <p role="status">Loading simulation results…</p>}
