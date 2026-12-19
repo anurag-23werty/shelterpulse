@@ -14,3 +14,4 @@ model/
 samconfig.local.toml
 data/raw/
 data/train.csv
+docs/VIDEO_SCRIPT.md
