@@ -26,21 +26,27 @@ button:hover { background: var(--action-hover); }
 :where(button, input, select):focus-visible { outline: 3px solid #2767a8; outline-offset: 3px; }
 button.secondary { background: var(--surface); border-color: #A2B5CD; color: var(--action); }
 button.secondary:hover { background: var(--soft); }
+/* Header: Indian direction-sign green with Overpass, a highway-sign typeface. */
 .top {
-  padding: 16px max(24px, calc((100vw - 1320px) / 2)); display: flex;
-  justify-content: space-between; align-items: center; gap: 20px;
-  background: #101D2E; color: white;
+  --sign: #0B5B3B; --sign-dark: #084730;
+  padding-inline: max(24px, calc((100vw - 1320px) / 2)); display: flex;
+  justify-content: space-between; align-items: stretch; gap: 32px;
+  background: var(--sign); color: white; font-family: Overpass, "Segoe UI", system-ui, sans-serif;
 }
-.brand { display: flex; align-items: center; gap: 12px; font-size: 21px; font-weight: 800; letter-spacing: .09em; }
-.brand-mark {
-  display: grid; place-items: center; width: 42px; height: 42px;
-  border-radius: 10px; background: #DFEBFA; color: #101D2E; font-size: 30px; line-height: 1;
+.brand { display: flex; align-items: center; gap: 12px; padding-block: 14px; font-size: 27px; font-weight: 800; line-height: 1; }
+.brand-mark { width: 42px; height: 42px; flex: none; padding: 3px; background: white; border-radius: 4px; fill: none; stroke: #0B5B3B; stroke-width: 3.4; stroke-linejoin: round; stroke-linecap: round; }
+.brand small { display: block; margin-top: 5px; font-size: 14px; font-weight: 600; }
+.top nav { display: flex; align-items: stretch; gap: 26px; }
+.top nav button {
+  padding: 5px 0 0; border: 0; border-bottom: 5px solid transparent; border-radius: 0;
+  background: none; color: white; font-size: 16px; font-weight: 600;
 }
-.brand small { display: block; color: #B8CBE2; font-size: 12px; font-weight: 500; letter-spacing: .02em; }
-.top nav { display: flex; gap: 6px; flex-wrap: wrap; }
-.top nav button { background: transparent; color: #DCE7F5; }
-.top nav button:hover { background: #172B43; }
-.top nav button.active { background: #DFEBFA; color: #101D2E; }
+.top nav button:hover { background: none; border-bottom-color: #8FBFA6; }
+.top nav button.active { border-bottom-color: white; }
+.top nav .staff-nav { align-self: center; min-height: 44px; padding: 4px 16px 0; border: 2px solid white; border-radius: 4px; }
+.top nav .staff-nav:hover { background: var(--sign-dark); border-color: white; }
+.top nav .staff-nav[aria-current="page"] { background: white; color: var(--sign); }
+.top button:focus-visible { outline-color: #FFD34E; }
 .banner, .notice {
   padding: 12px max(24px, calc((100vw - 1320px) / 2));
   font-size: 14px; line-height: 1.5;
@@ -130,9 +136,11 @@ legend { font-weight: 700; }
 .auth { width: min(440px, calc(100% - 32px)); margin: 32px auto; }
 .empty { padding: 14px; background: var(--warning-bg); color: var(--warning-ink); border-radius: 8px; }
 @media (max-width: 780px) {
-  .top { align-items: stretch; flex-direction: column; gap: 10px; padding: 12px 16px; }
-  .top nav { flex-wrap: nowrap; }
-  .top nav button { flex: 1; padding: 8px 4px; font-size: 13px; }
+  .top { position: relative; flex-direction: column; gap: 0; padding-inline: 16px; }
+  .brand { padding-block: 12px 6px; font-size: 24px; }
+  .top nav { justify-content: space-between; gap: 12px; }
+  .top nav button { font-size: 15px; line-height: 1.15; }
+  .top nav .staff-nav { position: absolute; top: 12px; right: 16px; padding-inline: 12px; }
   .banner, .notice { padding-inline: 16px; }
   .banner span { margin-inline-start: 0; }
   .grid, .ops { width: calc(100% - 24px); margin-block: 16px 28px; }
@@ -144,18 +152,12 @@ legend { font-weight: 700; }
   .metrics span { font-size: 12px; }
 }
 
-.top nav .staff-nav { border-color: #7e9dbc; padding-inline: 12px; }
-.top nav .staff-nav[aria-current="page"] { background: #dfebfa; color: #101d2e; }
 .staff-auth { margin-block: clamp(24px, 7vh, 68px); }
 .staff-auth-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: #e7eff9; color: #21558a; margin-bottom: 14px; }
 .staff-auth fieldset { margin: 0 0 14px; }
 .staff-auth .ui-notice { margin: 14px 0; border-radius: 8px; }
 .staff-auth form .ui-button, .staff-workspaces .ui-button { width: 100%; }
 .staff-workspaces { display: grid; gap: 8px; }
-@media (max-width: 540px) {
-  .top nav { flex-wrap: wrap; }
-  .top nav button { flex: 1 0 30%; }
-}
 
 .card-link { display: inline-block; padding: 10px 14px; margin: -4px 0 12px; color: var(--action); font-weight: 650; }
 
@@ -171,3 +173,4 @@ legend { font-weight: 700; }
 .ops-grid .shelter-list small { margin-top: 3px; }
 .list-end { display: grid; justify-items: end; align-content: start; text-align: right; flex-shrink: 0; max-width: 45%; }
 @media (max-width: 780px) { .metrics.four { grid-template-columns: 1fr 1fr; } }
+.top .staff-nav, .brand small { white-space: nowrap; }

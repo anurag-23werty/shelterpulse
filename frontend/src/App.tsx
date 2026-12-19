@@ -3,6 +3,7 @@ import { StaffGate, StaffLogin, StaffSignOut } from "./auth/StaffGate";
 import { useStaff } from "./auth/staff";
 import { Button, Notice } from "./components/ui/primitives";
 import { api, mockMode } from "./api";
+import { BrandMark } from "./components/BrandMark";
 import FindShelter from "./FindShelter";
 import NgoDashboard from "./NgoDashboard";
 import type { Shelter } from "./types";
@@ -45,7 +46,7 @@ function ShelterServices({ openRescue }: { openRescue: () => void }) {
   const save = async () => { if (!current) return; try { let updated = await api.update(current.shelterId, current.version, { occupied: edit.occupied, status: edit.status }); updated = await api.resources(current.shelterId, updated.version, { foodServings: edit.foodServings, waterLitres: edit.waterLitres, blankets: edit.blankets }); setMessage(`${updated.name} updated.`); await refresh(); } catch (e) { setMessage(String(e)); } };
 
   return <div className="app">
-    <header className="top"><div><div className="brand"><span className="brand-mark" aria-hidden="true">⌂</span><div>REFUAR<small>Shelter coordination</small></div></div></div><nav aria-label="Main navigation"><button className={tab === "find" ? "active" : ""} aria-pressed={tab === "find"} onClick={() => { setMessage(""); setTab("find"); }}>Find shelter</button><button className={tab === "operator" ? "active" : ""} aria-pressed={tab === "operator"} onClick={() => setTab("operator")}>Operator</button><button className={tab === "ngo" ? "active" : ""} aria-pressed={tab === "ngo"} onClick={() => setTab("ngo")}>NGO dashboard</button><button onClick={openRescue}>Rescue operations</button><button className="staff-nav" aria-current={tab === "staff" ? "page" : undefined} onClick={() => setTab("staff")}>{session ? "Staff account" : "Staff sign in"}</button></nav></header>
+    <header className="top"><div><div className="brand"><BrandMark /><div>REFUAR<small>Delhi night shelters</small></div></div></div><nav aria-label="Main navigation"><button className={tab === "find" ? "active" : ""} aria-pressed={tab === "find"} onClick={() => { setMessage(""); setTab("find"); }}>Find shelter</button><button className={tab === "operator" ? "active" : ""} aria-pressed={tab === "operator"} onClick={() => setTab("operator")}>Operator</button><button className={tab === "ngo" ? "active" : ""} aria-pressed={tab === "ngo"} onClick={() => setTab("ngo")}>NGO dashboard</button><button onClick={openRescue}>Rescue operations</button><button className="staff-nav" aria-current={tab === "staff" ? "page" : undefined} onClick={() => setTab("staff")}>{session ? "Staff account" : "Staff sign in"}</button></nav></header>
     {tab !== "operator"
       ? <Notice className="banner" tone="warning"><b>Student prototype, not an official service.</b> Beds can fill up at any time. In an emergency call 112.</Notice>
       : <Notice className="banner" tone="warning"><b>Demo page with simulated shelters.</b> These are not real shelters or supplies.{mockMode && <span>Changes stay in this browser</span>}</Notice>}

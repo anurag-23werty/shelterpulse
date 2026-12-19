@@ -1,3 +1,5 @@
+import "@fontsource/overpass/latin-600.css";
+import "@fontsource/overpass/latin-800.css";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { Amplify } from "aws-amplify";

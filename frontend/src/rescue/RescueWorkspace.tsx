@@ -6,6 +6,7 @@ import { backendConfigured, generatePlan, loadSnapshot, request, synthetic, type
 import { STALE_HOURS, type PlanItem, type Report } from "./types";
 import { useWorkspace, type RescuePage } from "./workspace";
 import { AuditLog, FieldAssignments, Simulation } from "./SupportingViews";
+import { BrandMark } from "../components/BrandMark";
 import NewCall from "./NewCall";
 import { Badge, Button, Notice } from "../components/ui/primitives";
 import { Sheet } from "../components/ui/Sheet";
@@ -155,7 +156,7 @@ function CoordinatorWorkspace({ exit }: { exit: () => void }) {
   function go(next: RescuePage) { setSaved(""); navigate(next); }
   return <div className="rescue-shell">
     <aside className="rescue-sidebar">
-      <div className="rescue-brand"><House size={22} /><div>REFUAR<small>Rescue operations</small></div></div>
+      <div className="rescue-brand"><BrandMark /><div>REFUAR<small>Rescue operations</small></div></div>
       <nav aria-label="Rescue operations">{navigation.map(([item, Icon]) => <button key={item} aria-current={item === page ? "page" : undefined} onClick={() => go(item)}><Icon size={18} aria-hidden="true" />{item}</button>)}</nav>
       <button className="rescue-back" onClick={exit}><ArrowLeft size={16} aria-hidden="true" /> Shelter services</button>
     </aside>

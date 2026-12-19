@@ -1,25 +1,30 @@
 .rescue-shell {
-  --navy: #101D2E; --secondary-navy: #172B43; --rescue-bg: #F4F6F8; --rescue-card: #FFFFFF;
-  --amber: #F3A847; --red: #C94B48; --high: #E7A23B; --teal: #167D72;
+  --secondary-navy: #172B43; --rescue-bg: #F4F6F8; --rescue-card: #FFFFFF;
+  --red: #C94B48; --high: #E7A23B; --teal: #167D72;
   --rescue-text: #1D2939; --rescue-muted: #64748B; --rescue-line: #E2E8F0;
   display: grid; grid-template-columns: 216px minmax(0, 1fr); min-height: 100vh;
   background: var(--rescue-bg); color: var(--rescue-text); font-family: Inter, "Segoe UI", system-ui, sans-serif;
 }
-.rescue-sidebar { background: var(--navy); color: white; padding: 24px 14px; }
-.rescue-brand { display: flex; align-items: center; gap: 10px; padding: 0 12px 28px; font-size: 19px; font-weight: 800; letter-spacing: .065em; }
-.rescue-brand svg { color: var(--amber); }
-.rescue-brand small { display: block; color: #b7c6d8; font-size: 12px; font-weight: 500; letter-spacing: 0; }
-.rescue-sidebar nav { display: grid; gap: 4px; }
-.rescue-sidebar button { display: flex; align-items: center; gap: 9px; text-align: left; background: transparent; color: #dce5f0; font-size: 14px; }
-.rescue-sidebar button:hover, .rescue-sidebar button[aria-current] { background: var(--secondary-navy); color: white; }
-.rescue-sidebar button[aria-current] { box-shadow: inset 3px 0 var(--amber); }
+/* Same sign green and typeface as the main header. */
+.rescue-sidebar { background: #0B5B3B; color: white; padding: 18px 0; font-family: Overpass, "Segoe UI", system-ui, sans-serif; }
+.rescue-brand { display: flex; align-items: center; gap: 12px; padding: 0 16px 24px; font-size: 24px; font-weight: 800; line-height: 1; }
+.rescue-brand small { display: block; margin-top: 5px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.rescue-sidebar nav { display: grid; }
+.rescue-sidebar button {
+  display: flex; align-items: center; gap: 11px; width: 100%; padding: 11px 16px 9px; text-align: left;
+  border: 0; border-left: 5px solid transparent; border-radius: 0; background: none; color: white; font-size: 16px; font-weight: 600;
+}
+.rescue-sidebar button svg { flex: none; margin-top: -3px; }
+.rescue-sidebar button:hover { background: #084730; }
+.rescue-sidebar button[aria-current] { background: #084730; border-left-color: white; }
+.rescue-sidebar button:focus-visible { outline-color: #FFD34E; outline-offset: -3px; }
 .rescue-sidebar .rescue-back { margin-top: 22px; }
 .rescue-content { width: min(100%, 1520px); padding: clamp(16px, 3vw, 36px); margin-inline: auto; min-width: 0; }
 .rescue-header, .rescue-panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .rescue-header h1 { font-size: clamp(28px, 4vw, 36px); letter-spacing: -.035em; }
 .rescue-header p, .rescue-panel p { color: var(--rescue-muted); }
 .rescue-header p { margin: 0; }
-.rescue-header-meta { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.rescue-header-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; }
 .rescue-notice { font-size: 14px; margin-block: 16px; }
 .rescue-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-block: 18px; }
 .rescue-kpi, .rescue-panel { background: var(--rescue-card); border: 1px solid var(--rescue-line); border-radius: 12px; }
@@ -45,11 +50,12 @@
 .dispatch-row { border-top: 1px solid var(--rescue-line); margin-top: 18px; padding-top: 8px; }
 @media (max-width: 850px) {
   .rescue-shell { grid-template-columns: minmax(0, 1fr); align-content: start; }
-  .rescue-sidebar { padding: 12px; min-width: 0; }
-  .rescue-brand { padding: 0 6px 9px; }
-  .rescue-sidebar nav { display: flex; overflow: auto; }
-  .rescue-sidebar nav button { white-space: nowrap; }
-  .rescue-sidebar .rescue-back { margin-top: 4px; }
+  .rescue-sidebar { position: relative; min-width: 0; padding: 12px 0 0; }
+  .rescue-brand { padding: 0 16px 8px; }
+  .rescue-sidebar nav { display: flex; overflow-x: auto; }
+  .rescue-sidebar button { width: auto; padding: 10px 14px 5px; border-left: 0; border-bottom: 5px solid transparent; white-space: nowrap; }
+  .rescue-sidebar button[aria-current] { background: none; border-bottom-color: white; }
+  .rescue-sidebar .rescue-back { position: absolute; top: 12px; right: 4px; margin: 0; }
   .rescue-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .field-actions { display: flex; flex-wrap: wrap; gap: 8px; }
