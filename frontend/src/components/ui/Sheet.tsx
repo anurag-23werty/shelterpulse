@@ -22,7 +22,7 @@ export function Sheet({ title, description, children, onClose }: {
       }}>
         <header className="ui-sheet-header">
           <div><Dialog.Title>{title}</Dialog.Title><Dialog.Description>{description}</Dialog.Description></div>
-          <Dialog.Close asChild><Button variant="outline" aria-label="Close case details"><X size={18} aria-hidden="true" /></Button></Dialog.Close>
+          <Dialog.Close asChild><Button variant="outline" aria-label="Close"><X size={18} aria-hidden="true" /></Button></Dialog.Close>
         </header>
         <div className="ui-sheet-body">{children}</div>
       </Dialog.Content>

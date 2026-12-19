@@ -1,11 +1,12 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { StaffGate, StaffSignOut } from "../auth/StaffGate";
 import { useStaff } from "../auth/staff";
-import { Activity, ArrowLeft, ClipboardList, House, LayoutDashboard, MapPin, Radio, ShieldCheck, Truck } from "lucide-react";
+import { Activity, ArrowLeft, ClipboardList, House, LayoutDashboard, MapPin, Plus, Radio, ShieldCheck, Truck } from "lucide-react";
 import { backendConfigured, generatePlan, loadSnapshot, request, synthetic, type Snapshot } from "./api";
 import { STALE_HOURS, type PlanItem, type Report } from "./types";
 import { useWorkspace, type RescuePage } from "./workspace";
 import { AuditLog, FieldAssignments, Simulation } from "./SupportingViews";
+import NewCall from "./NewCall";
 import { Badge, Button, Notice } from "../components/ui/primitives";
 import { Sheet } from "../components/ui/Sheet";
 import "./workspace.css";
@@ -122,10 +123,12 @@ export default function RescueWorkspace({ exit }: { exit: () => void }) {
 }
 
 function CoordinatorWorkspace({ exit }: { exit: () => void }) {
-  const { page, search, severity: filter, selectedCase, navigate, searchCases, filterSeverity } = useWorkspace();
+  const { page, search, severity: filter, selectedCase, navigate, searchCases, filterSeverity, selectCase } = useWorkspace();
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [error, setError] = useState("");
   const [revision, refresh] = useState(0);
+  const [adding, setAdding] = useState(false);
+  const [saved, setSaved] = useState("");
   useEffect(() => {
     const controller = new AbortController();
     setError("");
@@ -149,7 +152,7 @@ function CoordinatorWorkspace({ exit }: { exit: () => void }) {
     ["Available teams", snapshot?.readiness?.availableTeams ?? "—", Truck],
     ["Shelters with forecast space", shelters?.filter(s => s.stale_hours <= STALE_HOURS && (s.forecast?.p10 ?? 0) > 0).length ?? "—", House],
   ] as const;
-  function go(next: RescuePage) { navigate(next); }
+  function go(next: RescuePage) { setSaved(""); navigate(next); }
   return <div className="rescue-shell">
     <aside className="rescue-sidebar">
       <div className="rescue-brand"><House size={22} /><div>REFUAR<small>Rescue operations</small></div></div>
@@ -158,9 +161,10 @@ function CoordinatorWorkspace({ exit }: { exit: () => void }) {
     </aside>
     <main className="rescue-content">
       <header className="rescue-header"><div><h1>{page}</h1><p>Night response · Delhi</p></div>
-        <div className="rescue-header-meta"><span>{synthetic ? "Training workspace" : "Coordinator workspace"}</span><Button variant="outline" onClick={() => refresh(value => value + 1)}>Refresh data</Button>{!synthetic && <StaffSignOut />}</div>
+        <div className="rescue-header-meta"><span>{synthetic ? "Training workspace" : "Coordinator workspace"}</span><Button variant="dispatch" onClick={() => { setSaved(""); setAdding(true); }}><Plus size={16} aria-hidden="true" /> New rescue call</Button><Button variant="outline" onClick={() => refresh(value => value + 1)}>Refresh data</Button>{!synthetic && <StaffSignOut />}</div>
       </header>
       {synthetic && <Notice tone="warning" className="rescue-notice">Synthetic case and shelter records. Use this workspace for training and review.</Notice>}
+      {saved && <Notice tone="success" className="rescue-notice" role="status">Call {saved} is in the rescue queue.</Notice>}
       {error ? <Notice tone="critical" className="rescue-notice" role="alert">{error}</Notice> : !snapshot && <p role="status">Loading rescue data…</p>}
       {page === "Overview" && <>
         <div className="rescue-kpis">{stats.map(([label, count, Icon]) => <section className="rescue-kpi" key={label}><Icon size={18} aria-hidden="true" /><strong>{count}</strong><span>{label}</span></section>)}</div>
@@ -180,6 +184,7 @@ function CoordinatorWorkspace({ exit }: { exit: () => void }) {
       {page === "Simulation" && <Simulation />}
       {page === "Audit log" && <AuditLog />}
     </main>
+    {adding && <NewCall onClose={() => setAdding(false)} onSaved={id => { setAdding(false); setSaved(id); searchCases(""); filterSeverity("all"); navigate("Rescue queue"); refresh(value => value + 1); selectCase(id); }} />}
     {selected && <CaseDetail key={selected.report_id} report={selected} />}
   </div>;
 }

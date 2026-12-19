@@ -26,7 +26,7 @@ def group_context(report):
     adult = report.get("age_group") in ("adult", "elderly")
     size = int(report.get("group_size", 1))
     return {
-        "has_adult_male": adult and report.get("gender") == "male",
+        "has_adult_male": adult and report.get("gender") in ("male", "unknown"),  # not known: assume there may be one
         "adult_count": (size if report.get("age_group") != "child" else 0) if not report.get("is_family") else max(1, size - 1),
         "is_family": bool(report.get("is_family")),
     }

@@ -44,8 +44,8 @@
 .factor progress { grid-column: 1 / -1; width: 100%; accent-color: var(--secondary-navy); }
 .dispatch-row { border-top: 1px solid var(--rescue-line); margin-top: 18px; padding-top: 8px; }
 @media (max-width: 850px) {
-  .rescue-shell { grid-template-columns: 1fr; }
-  .rescue-sidebar { padding: 12px; }
+  .rescue-shell { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .rescue-sidebar { padding: 12px; min-width: 0; }
   .rescue-brand { padding: 0 6px 9px; }
   .rescue-sidebar nav { display: flex; overflow: auto; }
   .rescue-sidebar nav button { white-space: nowrap; }
@@ -54,4 +54,12 @@
 }
 .field-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .field-actions button { min-height: 48px; }
-.rescue-role-view { grid-template-columns: 1fr; }
+.rescue-role-view { grid-template-columns: minmax(0, 1fr); }
+
+.call-form small { display: block; color: #47566b; }
+.call-form .check { display: flex; margin: 2px 0; }
+.call-form > .ui-button { width: 100%; margin-top: 12px; }
+.call-form .ui-notice { margin-top: 12px; border-radius: 8px; }
+.call-location p { margin: 8px 0; font-size: 14px; }
+.call-map { height: 260px; border-radius: 8px; background: #e4eaf0; margin-bottom: 10px; }
+.call-map .maplibregl-ctrl button { min-height: 0; }

@@ -10,6 +10,10 @@ when { resource.purpose == "children" && context.adult_count > 0 };
 forbid (principal, action == Action::"assignShelter", resource)
 when { resource.purpose == "family" && !context.is_family };
 
+// Drug rehabilitation, recovery and unclassified shelters are never a match for a rescue.
+forbid (principal, action == Action::"assignShelter", resource)
+when { resource.purpose == "other" };
+
 // ---------------- data access ----------------
 permit (principal in Role::"coordinator",
         action in [Action::"viewReport", Action::"updateAssignment"], resource);

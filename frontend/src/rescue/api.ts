@@ -13,7 +13,10 @@ export async function request<T>(path: string, body?: unknown, signal?: AbortSig
     body: body === undefined ? undefined : JSON.stringify(body),
     signal,
   });
-  if (!response.ok) throw new Error(`Rescue API returned ${response.status}.`);
+  if (!response.ok) {
+    const reason = response.status < 500 ? (await response.json().catch(() => null))?.error : undefined;
+    throw new Error(reason ? `${reason}.` : `Rescue API returned ${response.status}.`);
+  }
   return response.json();
 }
 

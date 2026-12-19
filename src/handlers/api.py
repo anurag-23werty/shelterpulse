@@ -8,7 +8,7 @@ from botocore.exceptions import ClientError
 
 from staff_identity import principal
 
-from shelterpulse import authz, optimiser, scoring, weather
+from shelterpulse import authz, new_report, optimiser, scoring, weather
 from shelterpulse.ddb import scan_all, table, to_ddb, from_ddb
 from shelterpulse.opensearch_client import shelters_near
 
@@ -51,8 +51,10 @@ def rescore(reports, wx_items):
 def create_report(user, body):
     if user["role"] != "coordinator":
         return resp(403, {"error": "coordinators only"})
-    r = {k: body.get(k) for k in ("lat", "lon", "age_group", "gender", "group_size", "is_family",
-                                   "with_child", "injured_or_unwell", "cover_type", "repeat_sighting")}
+    try:
+        r = new_report.parse(body)
+    except ValueError as exc:
+        return resp(400, {"error": str(exc)})
     r.update({"report_id": "r_" + uuid.uuid4().hex[:8], "status": "open", "created_at": now().isoformat(),
               "ttl": int(now().timestamp()) + 7 * 86400})
     table("reports").put_item(Item=to_ddb(r))
@@ -102,7 +104,9 @@ def confirm_dispatch(user, body):
     for item in body.get("plan", []):
         if not item.get("team"):
             continue
-        a = {"assignment_id": "a_" + uuid.uuid4().hex[:8], "team_id": item["team"], "report_id": item["report"],
+        report = from_ddb(table("reports").get_item(Key={"report_id": item["report"]}).get("Item") or {})
+        beds = report.get("group_size") or 1
+        a = {"assignment_id": "a_" + uuid.uuid4().hex[:8], "beds": beds, "team_id": item["team"], "report_id": item["report"],
              "shelter_code": item["shelter"], "eta_min": item.get("eta_min"), "status": "assigned",
              "timeline": [{"status": "assigned", "at": now().isoformat()}]}
         table("assignments").put_item(Item=to_ddb(a))
@@ -113,8 +117,8 @@ def confirm_dispatch(user, body):
         table("teams").update_item(Key={"team_id": item["team"]}, UpdateExpression="SET #s=:b",
                                    ExpressionAttributeNames={"#s": "status"}, ExpressionAttributeValues={":b": "busy"})
         table("shelters").update_item(Key={"shelter_code": item["shelter"]},
-                                      UpdateExpression="ADD pending_placements :one",
-                                      ExpressionAttributeValues={":one": 1})
+                                      UpdateExpression="ADD pending_placements :beds",
+                                      ExpressionAttributeValues={":beds": beds})
         created.append(a)
     audit(user, "confirm_dispatch", [a["assignment_id"] for a in created])
     return resp(201, created)
@@ -170,10 +174,10 @@ def update_assignment(user, assignment_id, body):
                                      ExpressionAttributeNames={"#s": "status"}, ExpressionAttributeValues={":s": status})
         table("teams").update_item(Key={"team_id": a["team_id"]}, UpdateExpression="SET #s=:f",
                                    ExpressionAttributeNames={"#s": "status"}, ExpressionAttributeValues={":f": "free"})
-    if status == "placed":
+        beds = a.get("beds", 1)     # the beds held when this was dispatched; released even if nobody was found
         table("shelters").update_item(Key={"shelter_code": a["shelter_code"]},
-                                      UpdateExpression="ADD pending_placements :m, last_night_occ :one",
-                                      ExpressionAttributeValues={":m": -1, ":one": 1})
+                                      UpdateExpression="ADD pending_placements :release, last_night_occ :arrived",
+                                      ExpressionAttributeValues={":release": -beds, ":arrived": beds if status == "placed" else 0})
     audit(user, "update_assignment", {"id": assignment_id, "status": status})
     return resp(200, {"ok": True})
 

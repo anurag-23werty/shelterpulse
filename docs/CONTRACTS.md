@@ -56,7 +56,8 @@ Live item: `{"point": "central", "hours": [{"ts": "...", "app_temp": 6.1, "wind"
   "breakdown": {"vuln": 35.0, "exposure": 27.0, "waiting": 13.0, "cover": 11.0, "repeat": 0.0}
 }
 ```
-No names, photos or phone numbers. TTL 7 days.
+No names, photos or phone numbers: `POST /reports` keeps only the fields above and answers 400 if one is wrong.
+`age_group` is the OLDEST person. `gender` is `male` if the group includes a man, `unknown` if not known. `group_size` is 1-4 (one team's seats). TTL 7 days.
 
 ## Team (DynamoDB `Teams`)
 `{"team_id": "team_3", "lat": 28.63, "lon": 77.22, "status": "free", "seats": 4}`
